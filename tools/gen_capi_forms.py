@@ -18,6 +18,7 @@ from __future__ import annotations
 import ast
 import re
 import sys
+from collections.abc import Callable
 from contextlib import suppress
 from fractions import Fraction
 from pathlib import Path
@@ -55,9 +56,8 @@ def signatures() -> dict[str, tuple[str, list[tuple[str, str]]]]:
             args = re.sub(r"\bT\b", "double", args)
             args = re.sub(r"\bP\b", "double *", args)
             params = []
-            for part in args.split(","):
-                part = part.strip().replace(" *", " *")
-                kind, _, ident = part.rpartition(" ")
+            for raw in args.split(","):
+                kind, _, ident = raw.strip().rpartition(" ")
                 kind = kind + ("*" if ident.startswith("*") else "")
                 params.append((kind.strip(), ident.lstrip("*")))
             found[name] = (prefix, params)
@@ -65,6 +65,7 @@ def signatures() -> dict[str, tuple[str, list[tuple[str, str]]]]:
 
 
 def rows() -> list[dict[str, str]]:
+    """Read the rows of the list."""
     lines = TSV.read_text().splitlines()
     head = lines[0].split("\t")
     return [
@@ -74,6 +75,7 @@ def rows() -> list[dict[str, str]]:
 
 
 def cname(function: str, sigs: dict) -> str | None:
+    """Find the plain C function of a function of the list."""
     for candidate in (f"rm_comp_{function}", f"rm_comp_nozzle_{function}"):
         if candidate in sigs:
             return candidate
@@ -81,7 +83,7 @@ def cname(function: str, sigs: dict) -> str | None:
 
 
 def evaluate(node: ast.AST) -> Fraction:
-    """The exact value of an example argument: a decimal literal or + - * / of them."""
+    """Evaluate an example argument: a decimal literal or + - * / of them."""
     if isinstance(node, ast.Constant):
         return Fraction(str(node.value))
     if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
@@ -96,7 +98,7 @@ def evaluate(node: ast.AST) -> Fraction:
 
 
 def example(text: str) -> list[Fraction | int]:
-    """Example arguments: a Fraction for a number, an int for a branch or regime."""
+    """Parse example arguments: a Fraction for a number, an int for a branch or regime."""
     values: list[Fraction | int] = []
     for part in re.split(r",\s*", text.strip()):
         if part in BRANCH:
@@ -111,7 +113,7 @@ def example(text: str) -> list[Fraction | int]:
 def rust_args(
     params: list[tuple[str, str]], form: str, exact: str | None
 ) -> tuple[list[str], list[str]]:
-    """The Rust parameter list and the input names of one function."""
+    """Give the Rust parameter list and the input names of one function."""
     types = {"ratio": "RmRatio", "i64": "i64"}
     args: list[str] = []
     names: list[str] = []
@@ -139,7 +141,7 @@ def rust_args(
 def rust_body(
     prefix: str, name: str, params: list[tuple[str, str]], form: str, exact: str | None
 ) -> list[str]:
-    """The body lines of one function."""
+    """Give the body lines of one function."""
     if exact:
         calls = [
             f"pair({i})" if form == "ratio" else i for k, i in params if k == "double"
@@ -169,7 +171,7 @@ def rust_body(
 def rust_fn(
     name: str, prefix: str, params: list[tuple[str, str]], form: str, exact: str | None
 ) -> str:
-    """The Rust text of one exported function (`form` is ratio or i64)."""
+    """Write one exported function (`form` is ratio or i64)."""
     args, names = rust_args(params, form, exact)
     joined = ", ".join(f'"{n}"' for n in names)
     title = f"`{name}` with each real input as " + (
@@ -182,12 +184,12 @@ def rust_fn(
     text = [
         f"/// {title}. It gives {result}.",
         "///",
-        "/// An integer that `double` cannot hold (above 2^53) and a ratio with the denominator 0 give",
-        "/// `RM_COMP_INVALID_INPUT` with the name of the input; nothing is rounded without a message.",
-        "/// # Safety",
-        "/// `out` is null, or points to writable memory as the plain function needs (aligned, exclusive).",
-        "/// `detail` is null, or aligned and valid for a write of one struct, and it does not overlap another",
-        "/// argument. A thread or task uses its own struct for each call in progress.",
+        "/// An integer that `double` cannot hold (above 2^53) and a ratio with the denominator 0 give"
+        "\n/// `RM_COMP_INVALID_INPUT` with the name of the input; nothing is rounded without a message."
+        "\n/// # Safety"
+        "\n/// `out` is null, or points to writable memory as the plain function needs (aligned, exclusive)."
+        "\n/// `detail` is null, or aligned and valid for a write of one struct, and it does not overlap another"
+        "\n/// argument. A thread or task uses its own struct for each call in progress.",
         "#[unsafe(no_mangle)]",
         f'pub unsafe extern "C" fn {name}_{form}({", ".join(args)}) -> i32 {{',
         f"    const NAMES: [&str; {len(names)}] = [{joined}];",
@@ -198,6 +200,7 @@ def rust_fn(
 
 
 def plan() -> list[dict]:
+    """Join the rows of the list with the plain C signatures."""
     sigs = signatures()
     items = []
     for row in rows():
@@ -205,7 +208,8 @@ def plan() -> list[dict]:
             continue
         name = cname(row["function"], sigs)
         if name is None:
-            raise SystemExit(f"{row['function']}: no plain C function")
+            message = f"{row['function']}: no plain C function"
+            raise SystemExit(message)
         prefix, params = sigs[name]
         exact = None
         if row["ratio"] == "exact":
@@ -223,6 +227,7 @@ def plan() -> list[dict]:
 
 
 def rust_text(items: list[dict]) -> str:
+    """Give the text of capi/src/number_forms.rs."""
     out = [
         "// @generated by tools/gen_capi_forms.py from docs/number-forms.tsv. Do not edit.",
         "//! The `_ratio` and `_i64` forms of the C functions.",
@@ -240,7 +245,8 @@ def rust_text(items: list[dict]) -> str:
     return "\n".join(out)
 
 
-def c_type(kind: str, form: str, exact: bool) -> str:
+def c_type(kind: str, form: str, *, exact: bool) -> str:
+    """Give the C type of a parameter."""
     if kind == "double":
         return "rm_ratio" if form == "ratio" else "int64_t"
     if kind == "double*":
@@ -249,6 +255,7 @@ def c_type(kind: str, form: str, exact: bool) -> str:
 
 
 def header_text(items: list[dict]) -> str:
+    """Give the text of the new C header."""
     out = [
         "/* @generated by tools/gen_capi_forms.py from docs/number-forms.tsv. Do not edit.",
         " * C99 number forms. `_ratio`: each real input is an rm_ratio. `_i64`: each real input is an int64_t.",
@@ -269,15 +276,14 @@ def header_text(items: list[dict]) -> str:
         for form in ("ratio", "i64"):
             args = []
             for kind, ident in item["params"]:
-                if kind == "rm_comp_error_detail*":
-                    kind = "rm_comp_error_detail *"
-                args.append(f"{c_type(kind, form, bool(item['exact']))} {ident}")
+                ctype = "rm_comp_error_detail *" if kind == "rm_comp_error_detail*" else kind
+                args.append(f"{c_type(ctype, form, exact=bool(item['exact']))} {ident}")
             out.append(f"int32_t {item['name']}_{form}({', '.join(args)});")
     out += ["#ifdef __cplusplus", "}", "#endif", "#endif", ""]
     return "\n".join(out)
 
 
-def group(digits: str, left: bool) -> str:
+def group(digits: str, *, left: bool) -> str:
     """Digits in groups of three, counted from the point (left is the fraction side)."""
     if len(digits) < 5 and not left:
         return digits
@@ -291,21 +297,24 @@ def group(digits: str, left: bool) -> str:
 
 
 def whole_literal(n: int) -> str:
+    """Write an `i64` literal with groups of digits."""
     sign = "-" if n < 0 else ""
-    return f"{sign}{group(str(abs(n)), False)}_i64"
+    return f"{sign}{group(str(abs(n)), left=False)}_i64"
 
 
 def float_literal(x: float) -> str:
+    """Write an `f64` literal with groups of digits."""
     text = repr(x) if "e" not in repr(x) else format(x, "f")
     if "." not in text:
         text += ".0"
     whole, _, fraction = text.partition(".")
     if len(fraction) > 5:
-        fraction = group(fraction, True)
-    return f"{group(whole, False)}.{fraction}"
+        fraction = group(fraction, left=True)
+    return f"{group(whole, left=False)}.{fraction}"
 
 
 def literal(value: Fraction) -> str:
+    """Write a Rust pair of two `i64` literals."""
     return f"({whole_literal(value.numerator)}, {whole_literal(value.denominator)})"
 
 
@@ -313,7 +322,7 @@ SAFE = "    // SAFETY: each output has room for the values of the function; `det
 
 
 def example_args(params: list, values: list) -> dict[str, list[str]]:
-    """The argument texts of the four calls of one function."""
+    """Give the argument texts of the four calls of one function."""
     lists: dict[str, list[str]] = {"plain": [], "ratio": [], "int": [], "plain_int": []}
     pos = 0
     for kind, _ident in params:
@@ -333,6 +342,7 @@ def example_args(params: list, values: list) -> dict[str, list[str]]:
 
 
 def output_decls(outtype: str, init: str) -> list[str]:
+    """Declare the outputs of the four calls."""
     if outtype == "i32":
         return [
             "    let mut plain = 0;",
@@ -349,6 +359,7 @@ def output_decls(outtype: str, init: str) -> list[str]:
 
 
 def unsafe_call(var: str, path: str, args: list[str], ptr: str) -> list[str]:
+    """Write one unsafe call of a C function."""
     return [
         SAFE,
         f"    let {var} = unsafe {{ {path}({', '.join([*args, ptr, 'detail'])}) }};",
@@ -356,7 +367,7 @@ def unsafe_call(var: str, path: str, args: list[str], ptr: str) -> list[str]:
 
 
 def compare_lines(item: dict, params: list, values: list, outtype: str) -> list[str]:
-    """The assertions that compare the forms with the plain function or the exact ratio."""
+    """Write the assertions that compare the forms with the plain function or the ratio."""
     if item["exact"]:
         expected = exact_value(item["row"], params, values)
         lines = [
@@ -384,10 +395,11 @@ def compare_lines(item: dict, params: list, values: list, outtype: str) -> list[
 
 
 def first_real(params: list) -> int:
+    """Give the index of the first real parameter."""
     return next(i for i, p in enumerate(params) if p[0] == "double")
 
 
-def edge_lines(item: dict, lists: dict[str, list[str]], ptr) -> list[str]:
+def edge_lines(item: dict, lists: dict[str, list[str]], ptr: Callable[[str], str]) -> list[str]:
     """2^53 + 1 on the `_i64` form and a denominator 0 on the `_ratio` form."""
     name = item["name"]
     at = first_real(item["params"])
@@ -411,7 +423,7 @@ def edge_lines(item: dict, lists: dict[str, list[str]], ptr) -> list[str]:
 
 
 def f32_lines(item: dict, values: list, outtype: str) -> list[str]:
-    """A value above the range of `f32` gives an error."""
+    """Write the call that gives an error for a value above the range of `f32`."""
     f32_args: list[str] = []
     pos = 0
     for kind, _ident in item["params"]:
@@ -430,6 +442,7 @@ def f32_lines(item: dict, values: list, outtype: str) -> list[str]:
 
 
 def test_item(item: dict) -> list[str]:
+    """Write the test of one function."""
     name, prefix, params, exact = (
         item["name"],
         item["prefix"],
@@ -478,6 +491,7 @@ def test_item(item: dict) -> list[str]:
 
 
 def test_text(items: list[dict]) -> str:
+    """Give the text of capi/tests/number_forms.rs."""
     out = [
         "// @generated by tools/gen_capi_forms.py from docs/number-forms.tsv. Do not edit.",
         "//! One call of each `_ratio` and `_i64` form with the example of the list, and the edge cases.",
@@ -500,6 +514,7 @@ def test_text(items: list[dict]) -> str:
 
 
 def exact_value(row: dict, params: list, values: list) -> Fraction:
+    """Evaluate the formula of a row on the example values."""
     names = [ident for kind, ident in params if kind == "double"]
     env = dict(zip(names, values, strict=False))
     tree = ast.parse(row["formula"], mode="eval").body
@@ -522,6 +537,7 @@ def exact_value(row: dict, params: list, values: list) -> Fraction:
 
 
 def main(argv: list[str]) -> int:
+    """Run the tool with --write or --check."""
     if len(argv) != 2 or argv[1] not in ("--write", "--check"):
         print(__doc__)
         return 2

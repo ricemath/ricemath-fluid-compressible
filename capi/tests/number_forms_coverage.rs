@@ -5,7 +5,7 @@ use std::path::Path;
 
 fn read(path: &str) -> String {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-    fs::read_to_string(root.join(path)).unwrap_or_else(|error| panic!("{path}: {error}"))
+    fs::read_to_string(root.join(path)).expect(path)
 }
 
 fn headers() -> String {
