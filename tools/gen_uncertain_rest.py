@@ -54,6 +54,7 @@ impl Random {
     }
 }
 fn m(v: f64, s: f64) -> Measured<f64> { Measured::new(v, s).unwrap() }
+fn m32(v: f32, s: f32) -> Measured<f32> { Measured::new(v, s).unwrap() }
 fn check<const N: usize, const M: usize>(name: &str, x: [f64; N], u: [f64; N], f: impl Fn(&[f64; N]) -> [f64; M], got: [(f64, f64); M]) {
     let mut random = Random(20_261_226);
     let centre = f(&x);
@@ -178,12 +179,20 @@ pub fn {name}_u<T: Float>({args}) -> Result<{out}, UncertainError> {{
     let plain_result = {{ let r = crate::{path}({plain})?; [{extract}] }};
 {propagation}}}
 """)
+        example32 = ", ".join(f"m32({v}, {d})" for v, d in zip(values, deviations, strict=True))
+        plain32 = ", ".join(f"<f32 as {CRATE}::Float>::from_f64({v})" for v in values)
         tests.append(f"""
 #[test]
 fn {name}_u_agrees_with_monte_carlo() {{
     let r = {CRATE}::uncertain_rest::{name}_u({example}).unwrap();
     let f = |[{", ".join(params)}]: &[f64; {n}]| {{ let r = {CRATE}::{path}({deref}).unwrap(); [{extract}] }};
     check("{name}", [{", ".join(values)}], [{", ".join(deviations)}], f, {"[(r.value, r.std_dev)]" if count == 1 else "r.map(|r| (r.value, r.std_dev))"});
+    let r32 = {CRATE}::uncertain_rest::{name}_u({example32}).unwrap();
+    let expected32 = {{ let r = {CRATE}::{path}({plain32}).unwrap(); [{extract}] }};
+    for (got, expected) in {"[r32]" if count == 1 else "r32"}.into_iter().zip(expected32) {{
+        assert_eq!(got.value.to_bits(), expected.to_bits());
+        assert!(got.std_dev.is_finite() && got.std_dev >= 0.0);
+    }}
 }}
 """)
         number += 1
@@ -221,6 +230,12 @@ fn {name}_u_agrees_with_monte_carlo() {{
             [{CRATE}::pipeline::{name}(formula, &input, *q).unwrap()]
         }};
         check("{name}", x, u, f, [(r.value, r.std_dev)]);
+        let input32 = PipelineInput {{ {", ".join(f"{f}: m32(<f32 as {CRATE}::Float>::from_f64(x[{i}]), <f32 as {CRATE}::Float>::from_f64(u[{i}]))" for i, f in enumerate(fields))} }};
+        let plain32 = PipelineInput {{ {", ".join(f"{f}: input32.{f}.value()" for f in fields)} }};
+        let r32 = {CRATE}::pipeline::{name}_u(formula, &input32, m32(2.0, 0.002)).unwrap();
+        let expected = {CRATE}::pipeline::{name}(formula, &plain32, 2.0_f32).unwrap();
+        assert_eq!(r32.value.to_bits(), expected.to_bits());
+        assert!(r32.std_dev.is_finite() && r32.std_dev >= 0.0);
     }}
 }}
 """

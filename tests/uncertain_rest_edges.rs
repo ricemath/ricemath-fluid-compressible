@@ -102,15 +102,13 @@ type Inverse = fn(
 
 #[test]
 fn pipeline_inverse_ignores_the_solved_field() {
-    for (i, inverse) in [
-        pipeline::pipeline_inlet_pressure_u as Inverse,
+    let inverses: [Inverse; 4] = [
+        pipeline::pipeline_inlet_pressure_u,
         pipeline::pipeline_outlet_pressure_u,
         pipeline::pipeline_length_u,
         pipeline::pipeline_diameter_u,
-    ]
-    .into_iter()
-    .enumerate()
-    {
+    ];
+    for (i, inverse) in inverses.into_iter().enumerate() {
         let mut input = pipeline_input();
         let before = inverse(PipelineFormula::Weymouth, &input, m(2.0, 0.0)).unwrap();
         match i {
