@@ -67,6 +67,8 @@ The library assumes a <abbr title="A gas with simple properties that do not chan
 
 Every function takes `gamma` first. All ratios have no unit. Every function returns a value or an `Error`.
 
+For a function named `isentropic_pressure_ratio`, the plain form takes `f64`, the `_f32` form takes `f32` and rounds one time, the `_u` form takes measured numbers, and the `_ratio` form takes integers and exact ratios. `_ratio` is exact when its formula uses only integer arithmetic and the result fits; functions with powers return the rounded `f64` result. A 64-bit integer that `f64` cannot hold is an error. For gamma 1.4 and Mach 2, the plain and `_f32` forms return about 7.82445; `_u` carries uncertainty; `_ratio` returns the rounded result for this powered relation. The list is in `docs/number-forms.tsv` in the repository.
+
 
 The added reading links are English Wikipedia explanations, not formula sources or citations.
 A **closed formula** uses a fixed expression rather than repeated guesses.
