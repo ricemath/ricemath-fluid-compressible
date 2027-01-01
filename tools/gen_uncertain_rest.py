@@ -201,6 +201,8 @@ fn {name}_u_agrees_with_monte_carlo() {{
     }}
 }}
 """)
+        aliases = {p: f"a{i}" for i, p in enumerate(params)}
+        tests[-1] = re.sub(r"\b(" + "|".join(params) + r")\b", lambda m: aliases[m[0]], tests[-1])
         number += 1
     tests.append("""
 fn pipeline_input<T: Copy>(x: &[T; 12]) -> fluid::pipeline::PipelineInput<T> {

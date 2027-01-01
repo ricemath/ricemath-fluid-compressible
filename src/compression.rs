@@ -37,8 +37,8 @@
 //!
 //! # Left out
 //!
-//! `_u` forms of the outlet temperature, the polytropic functions and the power (the same first-order
-//! rule applies; later tasks add them), real-gas `k(T)`, and multi-stage compression.
+//! Real-gas `k(T)` and multi-stage compression. The independent measured forms of
+//! temperature, polytropic functions and power are re-exported below.
 
 pub use crate::uncertain_rest::{
     compression_power_mass_u, compression_power_u, isentropic_efficiency_from_polytropic_u,

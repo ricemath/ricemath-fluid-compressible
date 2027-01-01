@@ -62,10 +62,10 @@ fn isentropic_t_rise_compression_u_agrees_with_monte_carlo() {
     use fluid::uncertain_rest::isentropic_t_rise_compression_u as measured;
     let x = [300.0, 100_000.0, 500_000.0, 1.4, 0.8];
     let u = [0.3, 100.0, 500.0, 0.0014, 0.0008];
-    let [t1, p1, p2, k, eta] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = measured(t1, p1, p2, k, eta).unwrap();
-    let f = |[t1, p1, p2, k, eta]: &[f64; 5]| {
-        let r = plain(*t1, *p1, *p2, *k, *eta).unwrap();
+    let [a0, a1, a2, a3, a4] = core::array::from_fn(|i| m(x[i], u[i]));
+    let output = measured(a0, a1, a2, a3, a4).unwrap();
+    let f = |[a0, a1, a2, a3, a4]: &[f64; 5]| {
+        let r = plain(*a0, *a1, *a2, *a3, *a4).unwrap();
         [r]
     };
     check(
@@ -75,10 +75,10 @@ fn isentropic_t_rise_compression_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [t1, p1, p2, k, eta] = core::array::from_fn(|i| m32(x[i], u[i]));
-    let output = measured(t1, p1, p2, k, eta).unwrap();
+    let [a0, a1, a2, a3, a4] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = measured(a0, a1, a2, a3, a4).unwrap();
     let expected = {
-        let r = plain(t1.value(), p1.value(), p2.value(), k.value(), eta.value()).unwrap();
+        let r = plain(a0.value(), a1.value(), a2.value(), a3.value(), a4.value()).unwrap();
         [r]
     };
     for (got, expected) in [output].into_iter().zip(expected) {
@@ -93,10 +93,10 @@ fn polytropic_exponent_u_agrees_with_monte_carlo() {
     use fluid::uncertain_rest::polytropic_exponent_u as measured;
     let x = [1.4, 0.8];
     let u = [0.0014, 0.0008];
-    let [k, eta_p] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = measured(k, eta_p).unwrap();
-    let f = |[k, eta_p]: &[f64; 2]| {
-        let r = plain(*k, *eta_p).unwrap();
+    let [a0, a1] = core::array::from_fn(|i| m(x[i], u[i]));
+    let output = measured(a0, a1).unwrap();
+    let f = |[a0, a1]: &[f64; 2]| {
+        let r = plain(*a0, *a1).unwrap();
         [r]
     };
     check(
@@ -106,10 +106,10 @@ fn polytropic_exponent_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [k, eta_p] = core::array::from_fn(|i| m32(x[i], u[i]));
-    let output = measured(k, eta_p).unwrap();
+    let [a0, a1] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = measured(a0, a1).unwrap();
     let expected = {
-        let r = plain(k.value(), eta_p.value()).unwrap();
+        let r = plain(a0.value(), a1.value()).unwrap();
         [r]
     };
     for (got, expected) in [output].into_iter().zip(expected) {
@@ -124,10 +124,10 @@ fn polytropic_efficiency_from_exponent_u_agrees_with_monte_carlo() {
     use fluid::uncertain_rest::polytropic_efficiency_from_exponent_u as measured;
     let x = [1.4, 1.5];
     let u = [0.0014, 0.0015];
-    let [k, n] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = measured(k, n).unwrap();
-    let f = |[k, n]: &[f64; 2]| {
-        let r = plain(*k, *n).unwrap();
+    let [a0, a1] = core::array::from_fn(|i| m(x[i], u[i]));
+    let output = measured(a0, a1).unwrap();
+    let f = |[a0, a1]: &[f64; 2]| {
+        let r = plain(*a0, *a1).unwrap();
         [r]
     };
     check(
@@ -137,10 +137,10 @@ fn polytropic_efficiency_from_exponent_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [k, n] = core::array::from_fn(|i| m32(x[i], u[i]));
-    let output = measured(k, n).unwrap();
+    let [a0, a1] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = measured(a0, a1).unwrap();
     let expected = {
-        let r = plain(k.value(), n.value()).unwrap();
+        let r = plain(a0.value(), a1.value()).unwrap();
         [r]
     };
     for (got, expected) in [output].into_iter().zip(expected) {
@@ -155,10 +155,10 @@ fn isentropic_efficiency_from_polytropic_u_agrees_with_monte_carlo() {
     use fluid::uncertain_rest::isentropic_efficiency_from_polytropic_u as measured;
     let x = [4.0, 1.4, 0.8];
     let u = [0.004, 0.0014, 0.0008];
-    let [pressure_ratio, k, eta_p] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = measured(pressure_ratio, k, eta_p).unwrap();
-    let f = |[pressure_ratio, k, eta_p]: &[f64; 3]| {
-        let r = plain(*pressure_ratio, *k, *eta_p).unwrap();
+    let [a0, a1, a2] = core::array::from_fn(|i| m(x[i], u[i]));
+    let output = measured(a0, a1, a2).unwrap();
+    let f = |[a0, a1, a2]: &[f64; 3]| {
+        let r = plain(*a0, *a1, *a2).unwrap();
         [r]
     };
     check(
@@ -168,10 +168,10 @@ fn isentropic_efficiency_from_polytropic_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [pressure_ratio, k, eta_p] = core::array::from_fn(|i| m32(x[i], u[i]));
-    let output = measured(pressure_ratio, k, eta_p).unwrap();
+    let [a0, a1, a2] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = measured(a0, a1, a2).unwrap();
     let expected = {
-        let r = plain(pressure_ratio.value(), k.value(), eta_p.value()).unwrap();
+        let r = plain(a0.value(), a1.value(), a2.value()).unwrap();
         [r]
     };
     for (got, expected) in [output].into_iter().zip(expected) {
@@ -186,10 +186,10 @@ fn polytropic_efficiency_from_isentropic_u_agrees_with_monte_carlo() {
     use fluid::uncertain_rest::polytropic_efficiency_from_isentropic_u as measured;
     let x = [4.0, 1.4, 0.8];
     let u = [0.004, 0.0014, 0.0008];
-    let [pressure_ratio, k, eta_s] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = measured(pressure_ratio, k, eta_s).unwrap();
-    let f = |[pressure_ratio, k, eta_s]: &[f64; 3]| {
-        let r = plain(*pressure_ratio, *k, *eta_s).unwrap();
+    let [a0, a1, a2] = core::array::from_fn(|i| m(x[i], u[i]));
+    let output = measured(a0, a1, a2).unwrap();
+    let f = |[a0, a1, a2]: &[f64; 3]| {
+        let r = plain(*a0, *a1, *a2).unwrap();
         [r]
     };
     check(
@@ -199,10 +199,10 @@ fn polytropic_efficiency_from_isentropic_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [pressure_ratio, k, eta_s] = core::array::from_fn(|i| m32(x[i], u[i]));
-    let output = measured(pressure_ratio, k, eta_s).unwrap();
+    let [a0, a1, a2] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = measured(a0, a1, a2).unwrap();
     let expected = {
-        let r = plain(pressure_ratio.value(), k.value(), eta_s.value()).unwrap();
+        let r = plain(a0.value(), a1.value(), a2.value()).unwrap();
         [r]
     };
     for (got, expected) in [output].into_iter().zip(expected) {
@@ -217,10 +217,10 @@ fn compression_power_u_agrees_with_monte_carlo() {
     use fluid::uncertain_rest::compression_power_u as measured;
     let x = [1000.0, 2.0];
     let u = [1.0, 0.002];
-    let [work_per_mol, molar_flow] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = measured(work_per_mol, molar_flow).unwrap();
-    let f = |[work_per_mol, molar_flow]: &[f64; 2]| {
-        let r = plain(*work_per_mol, *molar_flow).unwrap();
+    let [a0, a1] = core::array::from_fn(|i| m(x[i], u[i]));
+    let output = measured(a0, a1).unwrap();
+    let f = |[a0, a1]: &[f64; 2]| {
+        let r = plain(*a0, *a1).unwrap();
         [r]
     };
     check(
@@ -230,10 +230,10 @@ fn compression_power_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [work_per_mol, molar_flow] = core::array::from_fn(|i| m32(x[i], u[i]));
-    let output = measured(work_per_mol, molar_flow).unwrap();
+    let [a0, a1] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = measured(a0, a1).unwrap();
     let expected = {
-        let r = plain(work_per_mol.value(), molar_flow.value()).unwrap();
+        let r = plain(a0.value(), a1.value()).unwrap();
         [r]
     };
     for (got, expected) in [output].into_iter().zip(expected) {
@@ -248,10 +248,10 @@ fn compression_power_mass_u_agrees_with_monte_carlo() {
     use fluid::uncertain_rest::compression_power_mass_u as measured;
     let x = [1000.0, 0.5, 2.0];
     let u = [1.0, 0.0005, 0.002];
-    let [work_per_mol, molar_mass, mass_flow] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = measured(work_per_mol, molar_mass, mass_flow).unwrap();
-    let f = |[work_per_mol, molar_mass, mass_flow]: &[f64; 3]| {
-        let r = plain(*work_per_mol, *molar_mass, *mass_flow).unwrap();
+    let [a0, a1, a2] = core::array::from_fn(|i| m(x[i], u[i]));
+    let output = measured(a0, a1, a2).unwrap();
+    let f = |[a0, a1, a2]: &[f64; 3]| {
+        let r = plain(*a0, *a1, *a2).unwrap();
         [r]
     };
     check(
@@ -261,10 +261,10 @@ fn compression_power_mass_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [work_per_mol, molar_mass, mass_flow] = core::array::from_fn(|i| m32(x[i], u[i]));
-    let output = measured(work_per_mol, molar_mass, mass_flow).unwrap();
+    let [a0, a1, a2] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = measured(a0, a1, a2).unwrap();
     let expected = {
-        let r = plain(work_per_mol.value(), molar_mass.value(), mass_flow.value()).unwrap();
+        let r = plain(a0.value(), a1.value(), a2.value()).unwrap();
         [r]
     };
     for (got, expected) in [output].into_iter().zip(expected) {
@@ -279,10 +279,10 @@ fn mass_flow_parameter_u_agrees_with_monte_carlo() {
     use fluid::uncertain_rest::mass_flow_parameter_u as measured;
     let x = [0.6, 1.4];
     let u = [0.0006, 0.0014];
-    let [mach, k] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = measured(mach, k).unwrap();
-    let f = |[mach, k]: &[f64; 2]| {
-        let r = plain(*mach, *k).unwrap();
+    let [a0, a1] = core::array::from_fn(|i| m(x[i], u[i]));
+    let output = measured(a0, a1).unwrap();
+    let f = |[a0, a1]: &[f64; 2]| {
+        let r = plain(*a0, *a1).unwrap();
         [r]
     };
     check(
@@ -292,10 +292,10 @@ fn mass_flow_parameter_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [mach, k] = core::array::from_fn(|i| m32(x[i], u[i]));
-    let output = measured(mach, k).unwrap();
+    let [a0, a1] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = measured(a0, a1).unwrap();
     let expected = {
-        let r = plain(mach.value(), k.value()).unwrap();
+        let r = plain(a0.value(), a1.value()).unwrap();
         [r]
     };
     for (got, expected) in [output].into_iter().zip(expected) {
@@ -310,10 +310,10 @@ fn choked_flow_parameter_u_agrees_with_monte_carlo() {
     use fluid::uncertain_rest::choked_flow_parameter_u as measured;
     let x = [1.4];
     let u = [0.0014];
-    let [k] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = measured(k).unwrap();
-    let f = |[k]: &[f64; 1]| {
-        let r = plain(*k).unwrap();
+    let [a0] = core::array::from_fn(|i| m(x[i], u[i]));
+    let output = measured(a0).unwrap();
+    let f = |[a0]: &[f64; 1]| {
+        let r = plain(*a0).unwrap();
         [r]
     };
     check(
@@ -323,10 +323,10 @@ fn choked_flow_parameter_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [k] = core::array::from_fn(|i| m32(x[i], u[i]));
-    let output = measured(k).unwrap();
+    let [a0] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = measured(a0).unwrap();
     let expected = {
-        let r = plain(k.value()).unwrap();
+        let r = plain(a0.value()).unwrap();
         [r]
     };
     for (got, expected) in [output].into_iter().zip(expected) {
@@ -341,26 +341,26 @@ fn mass_flow_u_agrees_with_monte_carlo() {
     use fluid::uncertain_rest::mass_flow_u as measured;
     let x = [0.001, 0.6, 1_000_000.0, 300.0, 1.4, 287.05];
     let u = [0.000_001, 0.0006, 1000.0, 0.3, 0.0014, 0.287_05];
-    let [area, mach, p0, t0, k, r] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = measured(area, mach, p0, t0, k, r).unwrap();
-    let f = |[area, mach, p0, t0, k, r]: &[f64; 6]| {
-        let r = plain(*area, *mach, *p0, *t0, *k, *r).unwrap();
-        [r]
+    let [a0, a1, a2, a3, a4, a5] = core::array::from_fn(|i| m(x[i], u[i]));
+    let output = measured(a0, a1, a2, a3, a4, a5).unwrap();
+    let f = |[a0, a1, a2, a3, a4, a5]: &[f64; 6]| {
+        let a5 = plain(*a0, *a1, *a2, *a3, *a4, *a5).unwrap();
+        [a5]
     };
     check("mass_flow", x, u, f, [(output.value, output.std_dev)]);
-    let [area, mach, p0, t0, k, r] = core::array::from_fn(|i| m32(x[i], u[i]));
-    let output = measured(area, mach, p0, t0, k, r).unwrap();
+    let [a0, a1, a2, a3, a4, a5] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = measured(a0, a1, a2, a3, a4, a5).unwrap();
     let expected = {
-        let r = plain(
-            area.value(),
-            mach.value(),
-            p0.value(),
-            t0.value(),
-            k.value(),
-            r.value(),
+        let a5 = plain(
+            a0.value(),
+            a1.value(),
+            a2.value(),
+            a3.value(),
+            a4.value(),
+            a5.value(),
         )
         .unwrap();
-        [r]
+        [a5]
     };
     for (got, expected) in [output].into_iter().zip(expected) {
         assert_eq!(got.value.to_bits(), expected.to_bits());
@@ -374,11 +374,11 @@ fn throat_area_for_mass_flow_u_agrees_with_monte_carlo() {
     use fluid::uncertain_rest::throat_area_for_mass_flow_u as measured;
     let x = [2.3, 1_000_000.0, 300.0, 1.4, 287.05];
     let u = [0.0023, 1000.0, 0.3, 0.0014, 0.287_05];
-    let [mdot, p0, t0, k, r] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = measured(mdot, p0, t0, k, r).unwrap();
-    let f = |[mdot, p0, t0, k, r]: &[f64; 5]| {
-        let r = plain(*mdot, *p0, *t0, *k, *r).unwrap();
-        [r]
+    let [a0, a1, a2, a3, a4] = core::array::from_fn(|i| m(x[i], u[i]));
+    let output = measured(a0, a1, a2, a3, a4).unwrap();
+    let f = |[a0, a1, a2, a3, a4]: &[f64; 5]| {
+        let a4 = plain(*a0, *a1, *a2, *a3, *a4).unwrap();
+        [a4]
     };
     check(
         "throat_area_for_mass_flow",
@@ -387,11 +387,11 @@ fn throat_area_for_mass_flow_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [mdot, p0, t0, k, r] = core::array::from_fn(|i| m32(x[i], u[i]));
-    let output = measured(mdot, p0, t0, k, r).unwrap();
+    let [a0, a1, a2, a3, a4] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = measured(a0, a1, a2, a3, a4).unwrap();
     let expected = {
-        let r = plain(mdot.value(), p0.value(), t0.value(), k.value(), r.value()).unwrap();
-        [r]
+        let a4 = plain(a0.value(), a1.value(), a2.value(), a3.value(), a4.value()).unwrap();
+        [a4]
     };
     for (got, expected) in [output].into_iter().zip(expected) {
         assert_eq!(got.value.to_bits(), expected.to_bits());
@@ -405,10 +405,10 @@ fn critical_pressure_ratio_u_agrees_with_monte_carlo() {
     use fluid::uncertain_rest::critical_pressure_ratio_u as measured;
     let x = [1.4];
     let u = [0.0014];
-    let [k] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = measured(k).unwrap();
-    let f = |[k]: &[f64; 1]| {
-        let r = plain(*k).unwrap();
+    let [a0] = core::array::from_fn(|i| m(x[i], u[i]));
+    let output = measured(a0).unwrap();
+    let f = |[a0]: &[f64; 1]| {
+        let r = plain(*a0).unwrap();
         [r]
     };
     check(
@@ -418,10 +418,10 @@ fn critical_pressure_ratio_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [k] = core::array::from_fn(|i| m32(x[i], u[i]));
-    let output = measured(k).unwrap();
+    let [a0] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = measured(a0).unwrap();
     let expected = {
-        let r = plain(k.value()).unwrap();
+        let r = plain(a0.value()).unwrap();
         [r]
     };
     for (got, expected) in [output].into_iter().zip(expected) {
@@ -436,10 +436,10 @@ fn nozzle_pressure_ratios_u_agrees_with_monte_carlo() {
     use fluid::uncertain_rest::nozzle_pressure_ratios_u as measured;
     let x = [2.0, 1.4];
     let u = [0.002, 0.0014];
-    let [area_ratio, k] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = measured(area_ratio, k).unwrap();
-    let f = |[area_ratio, k]: &[f64; 2]| {
-        let r = plain(*area_ratio, *k).unwrap();
+    let [a0, a1] = core::array::from_fn(|i| m(x[i], u[i]));
+    let output = measured(a0, a1).unwrap();
+    let f = |[a0, a1]: &[f64; 2]| {
+        let r = plain(*a0, *a1).unwrap();
         [r.0, r.1, r.2]
     };
     check(
@@ -449,10 +449,10 @@ fn nozzle_pressure_ratios_u_agrees_with_monte_carlo() {
         f,
         output.map(|r| (r.value, r.std_dev)),
     );
-    let [area_ratio, k] = core::array::from_fn(|i| m32(x[i], u[i]));
-    let output = measured(area_ratio, k).unwrap();
+    let [a0, a1] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = measured(a0, a1).unwrap();
     let expected = {
-        let r = plain(area_ratio.value(), k.value()).unwrap();
+        let r = plain(a0.value(), a1.value()).unwrap();
         [r.0, r.1, r.2]
     };
     for (got, expected) in output.into_iter().zip(expected) {
@@ -467,10 +467,10 @@ fn nozzle_shock_location_u_agrees_with_monte_carlo() {
     use fluid::uncertain_rest::nozzle_shock_location_u as measured;
     let x = [2.0, 0.7, 1.4];
     let u = [0.002, 0.0007, 0.0014];
-    let [area_ratio, back_pressure_ratio, k] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = measured(area_ratio, back_pressure_ratio, k).unwrap();
-    let f = |[area_ratio, back_pressure_ratio, k]: &[f64; 3]| {
-        let r = plain(*area_ratio, *back_pressure_ratio, *k).unwrap();
+    let [a0, a1, a2] = core::array::from_fn(|i| m(x[i], u[i]));
+    let output = measured(a0, a1, a2).unwrap();
+    let f = |[a0, a1, a2]: &[f64; 3]| {
+        let r = plain(*a0, *a1, *a2).unwrap();
         [r.0, r.1, r.2, r.3]
     };
     check(
@@ -480,10 +480,10 @@ fn nozzle_shock_location_u_agrees_with_monte_carlo() {
         f,
         output.map(|r| (r.value, r.std_dev)),
     );
-    let [area_ratio, back_pressure_ratio, k] = core::array::from_fn(|i| m32(x[i], u[i]));
-    let output = measured(area_ratio, back_pressure_ratio, k).unwrap();
+    let [a0, a1, a2] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = measured(a0, a1, a2).unwrap();
     let expected = {
-        let r = plain(area_ratio.value(), back_pressure_ratio.value(), k.value()).unwrap();
+        let r = plain(a0.value(), a1.value(), a2.value()).unwrap();
         [r.0, r.1, r.2, r.3]
     };
     for (got, expected) in output.into_iter().zip(expected) {
@@ -498,10 +498,10 @@ fn thrust_coefficient_u_agrees_with_monte_carlo() {
     use fluid::uncertain_rest::thrust_coefficient_u as measured;
     let x = [2.0, 0.1, 1.4];
     let u = [0.002, 0.0001, 0.0014];
-    let [area_ratio, ambient_pressure_ratio, k] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = measured(area_ratio, ambient_pressure_ratio, k).unwrap();
-    let f = |[area_ratio, ambient_pressure_ratio, k]: &[f64; 3]| {
-        let r = plain(*area_ratio, *ambient_pressure_ratio, *k).unwrap();
+    let [a0, a1, a2] = core::array::from_fn(|i| m(x[i], u[i]));
+    let output = measured(a0, a1, a2).unwrap();
+    let f = |[a0, a1, a2]: &[f64; 3]| {
+        let r = plain(*a0, *a1, *a2).unwrap();
         [r]
     };
     check(
@@ -511,15 +511,10 @@ fn thrust_coefficient_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [area_ratio, ambient_pressure_ratio, k] = core::array::from_fn(|i| m32(x[i], u[i]));
-    let output = measured(area_ratio, ambient_pressure_ratio, k).unwrap();
+    let [a0, a1, a2] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = measured(a0, a1, a2).unwrap();
     let expected = {
-        let r = plain(
-            area_ratio.value(),
-            ambient_pressure_ratio.value(),
-            k.value(),
-        )
-        .unwrap();
+        let r = plain(a0.value(), a1.value(), a2.value()).unwrap();
         [r]
     };
     for (got, expected) in [output].into_iter().zip(expected) {
@@ -534,11 +529,11 @@ fn characteristic_velocity_u_agrees_with_monte_carlo() {
     use fluid::uncertain_rest::characteristic_velocity_u as measured;
     let x = [3000.0, 1.2, 400.0];
     let u = [3.0, 0.0012, 0.4];
-    let [t0, k, r] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = measured(t0, k, r).unwrap();
-    let f = |[t0, k, r]: &[f64; 3]| {
-        let r = plain(*t0, *k, *r).unwrap();
-        [r]
+    let [a0, a1, a2] = core::array::from_fn(|i| m(x[i], u[i]));
+    let output = measured(a0, a1, a2).unwrap();
+    let f = |[a0, a1, a2]: &[f64; 3]| {
+        let a2 = plain(*a0, *a1, *a2).unwrap();
+        [a2]
     };
     check(
         "characteristic_velocity",
@@ -547,11 +542,11 @@ fn characteristic_velocity_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [t0, k, r] = core::array::from_fn(|i| m32(x[i], u[i]));
-    let output = measured(t0, k, r).unwrap();
+    let [a0, a1, a2] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = measured(a0, a1, a2).unwrap();
     let expected = {
-        let r = plain(t0.value(), k.value(), r.value()).unwrap();
-        [r]
+        let a2 = plain(a0.value(), a1.value(), a2.value()).unwrap();
+        [a2]
     };
     for (got, expected) in [output].into_iter().zip(expected) {
         assert_eq!(got.value.to_bits(), expected.to_bits());
@@ -565,10 +560,10 @@ fn specific_impulse_u_agrees_with_monte_carlo() {
     use fluid::uncertain_rest::specific_impulse_u as measured;
     let x = [1.5, 1500.0];
     let u = [0.0015, 1.5];
-    let [thrust_coefficient, characteristic_velocity] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = measured(thrust_coefficient, characteristic_velocity).unwrap();
-    let f = |[thrust_coefficient, characteristic_velocity]: &[f64; 2]| {
-        let r = plain(*thrust_coefficient, *characteristic_velocity).unwrap();
+    let [a0, a1] = core::array::from_fn(|i| m(x[i], u[i]));
+    let output = measured(a0, a1).unwrap();
+    let f = |[a0, a1]: &[f64; 2]| {
+        let r = plain(*a0, *a1).unwrap();
         [r]
     };
     check(
@@ -578,10 +573,10 @@ fn specific_impulse_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [thrust_coefficient, characteristic_velocity] = core::array::from_fn(|i| m32(x[i], u[i]));
-    let output = measured(thrust_coefficient, characteristic_velocity).unwrap();
+    let [a0, a1] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = measured(a0, a1).unwrap();
     let expected = {
-        let r = plain(thrust_coefficient.value(), characteristic_velocity.value()).unwrap();
+        let r = plain(a0.value(), a1.value()).unwrap();
         [r]
     };
     for (got, expected) in [output].into_iter().zip(expected) {
@@ -596,10 +591,10 @@ fn isothermal_choke_pressure_ratio_u_agrees_with_monte_carlo() {
     use fluid::uncertain_rest::isothermal_choke_pressure_ratio_u as measured;
     let x = [2.0];
     let u = [0.002];
-    let [loss] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = measured(loss).unwrap();
-    let f = |[loss]: &[f64; 1]| {
-        let r = plain(*loss).unwrap();
+    let [a0] = core::array::from_fn(|i| m(x[i], u[i]));
+    let output = measured(a0).unwrap();
+    let f = |[a0]: &[f64; 1]| {
+        let r = plain(*a0).unwrap();
         [r]
     };
     check(
@@ -609,10 +604,10 @@ fn isothermal_choke_pressure_ratio_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [loss] = core::array::from_fn(|i| m32(x[i], u[i]));
-    let output = measured(loss).unwrap();
+    let [a0] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = measured(a0).unwrap();
     let expected = {
-        let r = plain(loss.value()).unwrap();
+        let r = plain(a0.value()).unwrap();
         [r]
     };
     for (got, expected) in [output].into_iter().zip(expected) {
@@ -627,44 +622,10 @@ fn isothermal_outlet_pressure_u_agrees_with_monte_carlo() {
     use fluid::uncertain_rest::isothermal_outlet_pressure_u as measured;
     let x = [500_000.0, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05];
     let u = [500.0, 0.117_12, 0.3, 0.287_05, 0.000_02, 0.1, 0.000_05];
-    let [
-        p1,
-        mass_flux,
-        temperature,
-        gas_constant,
-        friction_factor,
-        length,
-        diameter,
-    ] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = measured(
-        p1,
-        mass_flux,
-        temperature,
-        gas_constant,
-        friction_factor,
-        length,
-        diameter,
-    )
-    .unwrap();
-    let f = |[
-        p1,
-        mass_flux,
-        temperature,
-        gas_constant,
-        friction_factor,
-        length,
-        diameter,
-    ]: &[f64; 7]| {
-        let r = plain(
-            *p1,
-            *mass_flux,
-            *temperature,
-            *gas_constant,
-            *friction_factor,
-            *length,
-            *diameter,
-        )
-        .unwrap();
+    let [a0, a1, a2, a3, a4, a5, a6] = core::array::from_fn(|i| m(x[i], u[i]));
+    let output = measured(a0, a1, a2, a3, a4, a5, a6).unwrap();
+    let f = |[a0, a1, a2, a3, a4, a5, a6]: &[f64; 7]| {
+        let r = plain(*a0, *a1, *a2, *a3, *a4, *a5, *a6).unwrap();
         [r]
     };
     check(
@@ -674,34 +635,17 @@ fn isothermal_outlet_pressure_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [
-        p1,
-        mass_flux,
-        temperature,
-        gas_constant,
-        friction_factor,
-        length,
-        diameter,
-    ] = core::array::from_fn(|i| m32(x[i], u[i]));
-    let output = measured(
-        p1,
-        mass_flux,
-        temperature,
-        gas_constant,
-        friction_factor,
-        length,
-        diameter,
-    )
-    .unwrap();
+    let [a0, a1, a2, a3, a4, a5, a6] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = measured(a0, a1, a2, a3, a4, a5, a6).unwrap();
     let expected = {
         let r = plain(
-            p1.value(),
-            mass_flux.value(),
-            temperature.value(),
-            gas_constant.value(),
-            friction_factor.value(),
-            length.value(),
-            diameter.value(),
+            a0.value(),
+            a1.value(),
+            a2.value(),
+            a3.value(),
+            a4.value(),
+            a5.value(),
+            a6.value(),
         )
         .unwrap();
         [r]
@@ -718,44 +662,10 @@ fn isothermal_inlet_pressure_u_agrees_with_monte_carlo() {
     use fluid::uncertain_rest::isothermal_inlet_pressure_u as measured;
     let x = [450_000.0, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05];
     let u = [450.0, 0.117_12, 0.3, 0.287_05, 0.000_02, 0.1, 0.000_05];
-    let [
-        p2,
-        mass_flux,
-        temperature,
-        gas_constant,
-        friction_factor,
-        length,
-        diameter,
-    ] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = measured(
-        p2,
-        mass_flux,
-        temperature,
-        gas_constant,
-        friction_factor,
-        length,
-        diameter,
-    )
-    .unwrap();
-    let f = |[
-        p2,
-        mass_flux,
-        temperature,
-        gas_constant,
-        friction_factor,
-        length,
-        diameter,
-    ]: &[f64; 7]| {
-        let r = plain(
-            *p2,
-            *mass_flux,
-            *temperature,
-            *gas_constant,
-            *friction_factor,
-            *length,
-            *diameter,
-        )
-        .unwrap();
+    let [a0, a1, a2, a3, a4, a5, a6] = core::array::from_fn(|i| m(x[i], u[i]));
+    let output = measured(a0, a1, a2, a3, a4, a5, a6).unwrap();
+    let f = |[a0, a1, a2, a3, a4, a5, a6]: &[f64; 7]| {
+        let r = plain(*a0, *a1, *a2, *a3, *a4, *a5, *a6).unwrap();
         [r]
     };
     check(
@@ -765,34 +675,17 @@ fn isothermal_inlet_pressure_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [
-        p2,
-        mass_flux,
-        temperature,
-        gas_constant,
-        friction_factor,
-        length,
-        diameter,
-    ] = core::array::from_fn(|i| m32(x[i], u[i]));
-    let output = measured(
-        p2,
-        mass_flux,
-        temperature,
-        gas_constant,
-        friction_factor,
-        length,
-        diameter,
-    )
-    .unwrap();
+    let [a0, a1, a2, a3, a4, a5, a6] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = measured(a0, a1, a2, a3, a4, a5, a6).unwrap();
     let expected = {
         let r = plain(
-            p2.value(),
-            mass_flux.value(),
-            temperature.value(),
-            gas_constant.value(),
-            friction_factor.value(),
-            length.value(),
-            diameter.value(),
+            a0.value(),
+            a1.value(),
+            a2.value(),
+            a3.value(),
+            a4.value(),
+            a5.value(),
+            a6.value(),
         )
         .unwrap();
         [r]
@@ -809,32 +702,10 @@ fn volumetric_flow_at_reference_u_agrees_with_monte_carlo() {
     use fluid::uncertain_rest::volumetric_flow_at_reference_u as measured;
     let x = [1.0, 287.05, 101_325.0, 273.15];
     let u = [0.001, 0.287_05, 101.325, 0.273_15];
-    let [
-        mass_flow,
-        gas_constant,
-        reference_pressure,
-        reference_temperature,
-    ] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = measured(
-        mass_flow,
-        gas_constant,
-        reference_pressure,
-        reference_temperature,
-    )
-    .unwrap();
-    let f = |[
-        mass_flow,
-        gas_constant,
-        reference_pressure,
-        reference_temperature,
-    ]: &[f64; 4]| {
-        let r = plain(
-            *mass_flow,
-            *gas_constant,
-            *reference_pressure,
-            *reference_temperature,
-        )
-        .unwrap();
+    let [a0, a1, a2, a3] = core::array::from_fn(|i| m(x[i], u[i]));
+    let output = measured(a0, a1, a2, a3).unwrap();
+    let f = |[a0, a1, a2, a3]: &[f64; 4]| {
+        let r = plain(*a0, *a1, *a2, *a3).unwrap();
         [r]
     };
     check(
@@ -844,27 +715,10 @@ fn volumetric_flow_at_reference_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [
-        mass_flow,
-        gas_constant,
-        reference_pressure,
-        reference_temperature,
-    ] = core::array::from_fn(|i| m32(x[i], u[i]));
-    let output = measured(
-        mass_flow,
-        gas_constant,
-        reference_pressure,
-        reference_temperature,
-    )
-    .unwrap();
+    let [a0, a1, a2, a3] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = measured(a0, a1, a2, a3).unwrap();
     let expected = {
-        let r = plain(
-            mass_flow.value(),
-            gas_constant.value(),
-            reference_pressure.value(),
-            reference_temperature.value(),
-        )
-        .unwrap();
+        let r = plain(a0.value(), a1.value(), a2.value(), a3.value()).unwrap();
         [r]
     };
     for (got, expected) in [output].into_iter().zip(expected) {
@@ -879,44 +733,10 @@ fn isothermal_mass_flux_u_agrees_with_monte_carlo() {
     use fluid::uncertain_rest::isothermal_mass_flux_u as measured;
     let x = [500_000.0, 450_000.0, 300.0, 287.05, 0.02, 100.0, 0.05];
     let u = [500.0, 450.0, 0.3, 0.287_05, 0.000_02, 0.1, 0.000_05];
-    let [
-        p1,
-        p2,
-        temperature,
-        gas_constant,
-        friction_factor,
-        length,
-        diameter,
-    ] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = measured(
-        p1,
-        p2,
-        temperature,
-        gas_constant,
-        friction_factor,
-        length,
-        diameter,
-    )
-    .unwrap();
-    let f = |[
-        p1,
-        p2,
-        temperature,
-        gas_constant,
-        friction_factor,
-        length,
-        diameter,
-    ]: &[f64; 7]| {
-        let r = plain(
-            *p1,
-            *p2,
-            *temperature,
-            *gas_constant,
-            *friction_factor,
-            *length,
-            *diameter,
-        )
-        .unwrap();
+    let [a0, a1, a2, a3, a4, a5, a6] = core::array::from_fn(|i| m(x[i], u[i]));
+    let output = measured(a0, a1, a2, a3, a4, a5, a6).unwrap();
+    let f = |[a0, a1, a2, a3, a4, a5, a6]: &[f64; 7]| {
+        let r = plain(*a0, *a1, *a2, *a3, *a4, *a5, *a6).unwrap();
         [r.mass_flux, r.outlet_pressure]
     };
     check(
@@ -926,34 +746,17 @@ fn isothermal_mass_flux_u_agrees_with_monte_carlo() {
         f,
         output.map(|r| (r.value, r.std_dev)),
     );
-    let [
-        p1,
-        p2,
-        temperature,
-        gas_constant,
-        friction_factor,
-        length,
-        diameter,
-    ] = core::array::from_fn(|i| m32(x[i], u[i]));
-    let output = measured(
-        p1,
-        p2,
-        temperature,
-        gas_constant,
-        friction_factor,
-        length,
-        diameter,
-    )
-    .unwrap();
+    let [a0, a1, a2, a3, a4, a5, a6] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = measured(a0, a1, a2, a3, a4, a5, a6).unwrap();
     let expected = {
         let r = plain(
-            p1.value(),
-            p2.value(),
-            temperature.value(),
-            gas_constant.value(),
-            friction_factor.value(),
-            length.value(),
-            diameter.value(),
+            a0.value(),
+            a1.value(),
+            a2.value(),
+            a3.value(),
+            a4.value(),
+            a5.value(),
+            a6.value(),
         )
         .unwrap();
         [r.mass_flux, r.outlet_pressure]
@@ -970,10 +773,10 @@ fn adiabatic_mass_flux_u_agrees_with_monte_carlo() {
     use fluid::uncertain_rest::adiabatic_mass_flux_u as measured;
     let x = [1.4, 300_000.0, 300.0, 250_000.0, 287.05, 16.0];
     let u = [0.0014, 300.0, 0.3, 250.0, 0.287_05, 0.016];
-    let [gamma, p1, t1, p2, gas_constant, loss] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = measured(gamma, p1, t1, p2, gas_constant, loss).unwrap();
-    let f = |[gamma, p1, t1, p2, gas_constant, loss]: &[f64; 6]| {
-        let r = plain(*gamma, *p1, *t1, *p2, *gas_constant, *loss).unwrap();
+    let [a0, a1, a2, a3, a4, a5] = core::array::from_fn(|i| m(x[i], u[i]));
+    let output = measured(a0, a1, a2, a3, a4, a5).unwrap();
+    let f = |[a0, a1, a2, a3, a4, a5]: &[f64; 6]| {
+        let r = plain(*a0, *a1, *a2, *a3, *a4, *a5).unwrap();
         [
             r.mass_flux,
             r.mach1,
@@ -989,16 +792,16 @@ fn adiabatic_mass_flux_u_agrees_with_monte_carlo() {
         f,
         output.map(|r| (r.value, r.std_dev)),
     );
-    let [gamma, p1, t1, p2, gas_constant, loss] = core::array::from_fn(|i| m32(x[i], u[i]));
-    let output = measured(gamma, p1, t1, p2, gas_constant, loss).unwrap();
+    let [a0, a1, a2, a3, a4, a5] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = measured(a0, a1, a2, a3, a4, a5).unwrap();
     let expected = {
         let r = plain(
-            gamma.value(),
-            p1.value(),
-            t1.value(),
-            p2.value(),
-            gas_constant.value(),
-            loss.value(),
+            a0.value(),
+            a1.value(),
+            a2.value(),
+            a3.value(),
+            a4.value(),
+            a5.value(),
         )
         .unwrap();
         [
