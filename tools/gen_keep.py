@@ -54,7 +54,9 @@ def module_of(name: str) -> str:
     word = r"\b" + re.escape(name) + r"\b"
     # A full definition wins over a mention in a doc comment of another module.
     for pattern in (re.compile(r"\bfn\s+" + re.escape(name) + r"\b"), re.compile(word)):
-        for file, prefix in MODULES.items():
+        # number_forms.rs calls the plain functions, so it is the last place to look.
+        order = sorted(MODULES.items(), key=lambda item: item[0] == "number_forms.rs")
+        for file, prefix in order:
             path = SOURCES / file
             if not path.is_file():
                 continue
