@@ -115,8 +115,18 @@ def _ratio_call(
             converted.append(_pair(arg))
     out = (output * 6)()
     detail = Detail()
+    _call_public(
+        _errors.check, (native(*converted, out, ctypes.byref(detail)), detail), {}
+    )
+    if exact:
+        return Fraction(out[0].num, out[0].den)
+    return _decode(name, out, namespace)
+
+
+def _call_public(function: Any, args: Any, kwargs: Any) -> Any:
+    """Preserve the active package backend's error classes for calls through ctypes."""
     try:
-        _errors.check(native(*converted, out, ctypes.byref(detail)), detail)
+        return function(*args, **kwargs)
     except _errors.FluidCompressibleError as error:
         package = sys.modules[__package__]
         public_class = getattr(package, type(error).__name__)
@@ -125,9 +135,6 @@ def _ratio_call(
         public_error = public_class(str(error))
         public_error.__dict__.update(error.__dict__)
         raise public_error from None
-    if exact:
-        return Fraction(out[0].num, out[0].den)
-    return _decode(name, out, namespace)
 
 
 def _make(
@@ -160,7 +167,7 @@ def _make(
         ):
             if f32 == "-":
                 raise TypeError("this function has no f32 form")
-            return single(*bound.args, **bound.kwargs)
+            return _call_public(single, bound.args, bound.kwargs)
         exact_inputs = any(isinstance(a, (int, Fraction)) for a in reals)
         if exact_inputs and not any(isinstance(a, float) for a in reals):
             if ratio == "-" or (integer == "-" and all(type(a) is int for a in reals)):
@@ -172,7 +179,7 @@ def _make(
                 if real and isinstance(values[index], (int, Fraction)):
                     key = list(signature.parameters)[index]
                     bound.arguments[key] = _checked_float(values[index])
-        return plain(*bound.args, **bound.kwargs)
+        return _call_public(plain, bound.args, bound.kwargs)
 
     function.__signature__ = original.replace(
         parameters=[
@@ -225,6 +232,6 @@ def _pipeline_form(plain: Any) -> Any:
                     inputs[key] = _checked_float(value)
             if "q" in bound.arguments and isinstance(bound.arguments["q"], int):
                 bound.arguments["q"] = _checked_float(bound.arguments["q"])
-        return plain(*bound.args, **bound.kwargs)
+        return _call_public(plain, bound.args, bound.kwargs)
 
     return function
