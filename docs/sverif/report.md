@@ -131,6 +131,7 @@ The fresh generator now also evaluates the omitted pipeline, conical, reflection
 inlet-pressure, nozzle-pressure, thrust and vibrating-gas states. Independent nozzle, reflection,
 shock-polar and vibrating-gas standard deviations are evaluated at rounded caller inputs.
 The unchanged bounds are 1e-10 (f64) and 2e-5 (f32), applied to the retained scale columns.
+The table contains 1093 rows, including 327 newer-family rows (74 added in this repair).
 All 786 original route-S comparisons still agree (largest difference 1.04e-62).
 Conical values use the existing independent 22-digit Taylor ODE oracle; other added states use
 50-digit mpmath. No crate function is called by the generator. No original fixture is changed.
