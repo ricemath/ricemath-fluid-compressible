@@ -36,18 +36,6 @@ pub fn isentropic_mach_from_density_ratio_ratio(
     super::isentropic_mach_from_density_ratio(number::real(gamma, "gamma")?, number::real(ratio, "ratio")?)
 }
 
-/// [`isentropic_mach_from_area_ratio`](super::isentropic_mach_from_area_ratio) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn isentropic_mach_from_area_ratio_ratio(
-    gamma: impl ExactNumber,
-    ratio: impl ExactNumber,
-    regime: Regime,
-) -> Result<f64, Error> {
-    super::isentropic_mach_from_area_ratio(number::real(gamma, "gamma")?, number::real(ratio, "ratio")?, regime)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -70,13 +58,6 @@ mod tests {
     fn isentropic_mach_from_density_ratio_forms() {
         assert_eq!(isentropic_mach_from_density_ratio_ratio((7, 5), 1_i64), super::super::isentropic_mach_from_density_ratio(1.4, 1.0));
         let big = isentropic_mach_from_density_ratio_ratio(9_007_199_254_740_993_i64, 1_i64);
-        assert_eq!(big.err(), Some(number::refused("gamma")));
-    }
-
-    #[test]
-    fn isentropic_mach_from_area_ratio_forms() {
-        assert_eq!(isentropic_mach_from_area_ratio_ratio((7, 5), (27, 16), Regime::Supersonic), super::super::isentropic_mach_from_area_ratio(1.4, 1.687_5, Regime::Supersonic));
-        let big = isentropic_mach_from_area_ratio_ratio(9_007_199_254_740_993_i64, (27, 16), Regime::Supersonic);
         assert_eq!(big.err(), Some(number::refused("gamma")));
     }
 }

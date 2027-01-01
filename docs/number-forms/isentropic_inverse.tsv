@@ -2,4 +2,4 @@ function	f64	f32	uncertain	ratio	integer	formula	example	reason
 isentropic_mach_from_temperature_ratio	yes	native	yes	rounded	yes		1.4_f64, 1.8	
 isentropic_mach_from_pressure_ratio	yes	native	yes	rounded	yes		1.4_f64, 1.0	
 isentropic_mach_from_density_ratio	yes	native	yes	rounded	yes		1.4_f64, 1.0	
-isentropic_mach_from_area_ratio	yes	native	yes	rounded	yes		1.4_f64, 1.6875, Regime::Supersonic	
+isentropic_mach_from_area_ratio	yes	native	yes	-	-		1.4_f64, 1.6875, Regime::Supersonic	ratio and integer: the generated code does not compile for the enum argument; a person must fix the tool

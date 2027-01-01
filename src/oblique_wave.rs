@@ -125,8 +125,3 @@ pub fn oblique_shock_wave_angle<T: Float>(
     };
     value(beta)
 }
-
-#[rustfmt::skip]
-#[path = "generated/oblique_wave.rs"]
-mod forms;
-pub use forms::*;

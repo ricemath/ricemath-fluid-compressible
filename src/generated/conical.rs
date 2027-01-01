@@ -27,19 +27,6 @@ pub fn conical_shock_max_cone_angle_taylor_maccoll_ratio(
     super::conical_shock_max_cone_angle_taylor_maccoll(number::real(gamma, "gamma")?, number::real(mach, "mach")?)
 }
 
-/// [`conical_shock_wave_angle_taylor_maccoll`](super::conical_shock_wave_angle_taylor_maccoll) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn conical_shock_wave_angle_taylor_maccoll_ratio(
-    gamma: impl ExactNumber,
-    mach: impl ExactNumber,
-    cone_angle: impl ExactNumber,
-    branch: ShockBranch,
-) -> Result<f64, Error> {
-    super::conical_shock_wave_angle_taylor_maccoll(number::real(gamma, "gamma")?, number::real(mach, "mach")?, number::real(cone_angle, "cone_angle")?, branch)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -55,13 +42,6 @@ mod tests {
     fn conical_shock_max_cone_angle_taylor_maccoll_forms() {
         assert_eq!(conical_shock_max_cone_angle_taylor_maccoll_ratio((7, 5), 2_i64), super::super::conical_shock_max_cone_angle_taylor_maccoll(1.4, 2.0));
         let big = conical_shock_max_cone_angle_taylor_maccoll_ratio(9_007_199_254_740_993_i64, 2_i64);
-        assert_eq!(big.err(), Some(number::refused("gamma")));
-    }
-
-    #[test]
-    fn conical_shock_wave_angle_taylor_maccoll_forms() {
-        assert_eq!(conical_shock_wave_angle_taylor_maccoll_ratio((7, 5), 2_i64, (1, 5), ShockBranch::Weak), super::super::conical_shock_wave_angle_taylor_maccoll(1.4, 2.0, 0.2, ShockBranch::Weak));
-        let big = conical_shock_wave_angle_taylor_maccoll_ratio(9_007_199_254_740_993_i64, 2_i64, (1, 5), ShockBranch::Weak);
         assert_eq!(big.err(), Some(number::refused("gamma")));
     }
 }
