@@ -2769,7 +2769,7 @@ printf "f32: %.6f\n", nozzle_critical_pressure_ratio_f32(1.1);
 
 ```text
 f64: 0.584679
-f32: 0.584680
+f32: 0.584679
 ```
 
 - **Method:** The call goes to the C library, which runs the Rust function.
