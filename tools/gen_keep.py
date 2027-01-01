@@ -51,11 +51,17 @@ def header_names() -> list[str]:
 
 def module_of(name: str) -> str:
     """Return the module prefix of the Rust function that has this C name."""
-    pattern = re.compile(r"\b" + re.escape(name) + r"\b")
-    for file, prefix in MODULES.items():
-        path = SOURCES / file
-        if path.is_file() and pattern.search(path.read_text(encoding="utf-8")):
-            return prefix
+    word = r"\b" + re.escape(name) + r"\b"
+    # A full definition wins over a mention in a doc comment of another module.
+    for pattern in (re.compile(r"\bfn\s+" + re.escape(name) + r"\b"), re.compile(word)):
+        for file, prefix in MODULES.items():
+            path = SOURCES / file
+            if not path.is_file():
+                continue
+            text = path.read_text(encoding="utf-8")
+            text = "\n".join(ln for ln in text.split("\n") if not ln.lstrip().startswith("//"))
+            if pattern.search(text):
+                return prefix
     msg = f"gen_keep: no Rust source in capi/src defines {name}"
     raise SystemExit(msg)
 
