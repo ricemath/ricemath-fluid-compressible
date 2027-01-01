@@ -6,9 +6,15 @@ Every argument is rounded to binary32 before evaluation at 50 decimal digits.
 
 import importlib
 from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 import mpmath as mp
-from mpmath.ctx_mp_python import mpf
+
+# mpmath builds its numeric class dynamically; use the oracle annotation pattern.
+if TYPE_CHECKING:
+    from typing import Any as MPFloat
+else:
+    MPFloat = mp.mpf
 
 Row = Callable[[str, list[float], object], None]
 Round = Callable[[float], float]
@@ -90,7 +96,7 @@ def nozzles(new_row: Row, r32: Round) -> None:
         ms = area_root(gm, am, supersonic=False)
         me = area_root(gm, am, supersonic=True)
 
-        def pr(m: mpf, g: mpf = gm) -> mpf:
+        def pr(m: MPFloat, g: MPFloat = gm) -> MPFloat:
             """Return the static-to-total pressure ratio."""
             return (1 + (g - 1) * m * m / 2) ** (-g / (g - 1))
 
@@ -145,17 +151,17 @@ def pipes(new_row: Row, r32: Round) -> None:
     new_row("isothermal_inlet_pressure", vals, inlet(list(map(mp.mpf, vals))))
 
 
-def adiabatic(values: list[mpf]) -> mpf:
+def adiabatic(values: list[MPFloat]) -> MPFloat:
     """Solve the independent Fanno length and pressure equations simultaneously."""
     g, p1, temp, p2, gas, loss = values
 
-    def fr(m: mpf) -> mpf:
+    def fr(m: MPFloat) -> MPFloat:
         """Return the Fanno length to the sonic state."""
         return (1 - m * m) / (g * m * m) + (g + 1) / (2 * g) * mp.log(
             (g + 1) * m * m / (2 + (g - 1) * m * m)
         )
 
-    def pressure(m: mpf) -> mpf:
+    def pressure(m: MPFloat) -> MPFloat:
         """Return static pressure relative to the sonic state."""
         return mp.sqrt((g + 1) / (2 + (g - 1) * m * m)) / m
 
@@ -166,7 +172,7 @@ def adiabatic(values: list[mpf]) -> mpf:
     return p1 * m1 * mp.sqrt(g / (gas * temp))
 
 
-def inlet(values: list[mpf]) -> mpf:
+def inlet(values: list[MPFloat]) -> MPFloat:
     """Solve the independent integrated isothermal momentum equation."""
     p2, flux, temp, gas, friction, length, diameter = values
     loss = friction * length / diameter
@@ -175,7 +181,7 @@ def inlet(values: list[mpf]) -> mpf:
     )
 
 
-def area_root(g: mpf, target: mpf, *, supersonic: bool) -> mpf:
+def area_root(g: MPFloat, target: MPFloat, *, supersonic: bool) -> MPFloat:
     """Bracket each monotone area branch explicitly."""
     oracle = importlib.import_module("uncertain_reference")
     interval = (1, 20) if supersonic else (mp.mpf("1e-10"), 1)
@@ -227,7 +233,7 @@ def nozzle_uncertainties(new_row: Row, r32: Round) -> None:
         new_row(name, args, mp.sqrt(variance))
 
 
-def discharge_uncertain(values: list[mpf]) -> mpf:
+def discharge_uncertain(values: list[MPFloat]) -> MPFloat:
     """Subsonic discharge at fixed back pressure and k."""
     area, p0, temp, gas, cd = values
     k, back = mp.mpf("1.375"), mp.mpf("1612500")
@@ -240,7 +246,7 @@ def discharge_uncertain(values: list[mpf]) -> mpf:
     )
 
 
-def thrust_uncertain(values: list[mpf]) -> mpf:
+def thrust_uncertain(values: list[MPFloat]) -> MPFloat:
     """Thrust is the product of area, total pressure and coefficient."""
     return mp.fprod(values)
 
@@ -274,7 +280,7 @@ def state_uncertainties(new_row: Row, r32: Round) -> None:
             new_row(f"uncertain_{family}_{index}", vals + sds, value)
 
 
-def independent_sd(fun: Callable, values: list[mpf], sds: list[mpf]) -> mpf:
+def independent_sd(fun: Callable, values: list[MPFloat], sds: list[MPFloat]) -> MPFloat:
     """Calculate a first-order standard deviation without the Rust derivatives."""
     variance = mp.mpf(0)
     for i, value in enumerate(values):
