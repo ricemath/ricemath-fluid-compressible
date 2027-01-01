@@ -3,6 +3,7 @@
 //! Independent first-order propagation: `s^2 = sum (df/dx_i s_i)^2`.
 //! Both sides and two step widths must agree; corners and infinite slopes are unavailable.
 
+#[cfg(not(feature = "std"))]
 use crate::Float;
 use num_core::measured::{Unavailable, UncertainError, Warning, WarningKind};
 
@@ -110,6 +111,7 @@ pub(crate) fn std_devs<const N: usize, const M: usize>(
 #[cfg(test)]
 mod tests {
     use super::{slope, std_devs};
+    #[cfg(not(feature = "std"))]
     use crate::Float;
 
     #[test]

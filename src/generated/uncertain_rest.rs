@@ -27,14 +27,16 @@ pub fn isentropic_t_rise_compression_u<T: Float>(
     k: Measured<T>,
     eta: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let r = crate::compression::isentropic_t_rise_compression(
-        t1.value(),
-        p1.value(),
-        p2.value(),
-        k.value(),
-        eta.value(),
-    )?;
-    let plain_result = [r];
+    let plain_result = {
+        let r = crate::compression::isentropic_t_rise_compression(
+            t1.value(),
+            p1.value(),
+            p2.value(),
+            k.value(),
+            eta.value(),
+        )?;
+        [r]
+    };
     let (spread, warning) = std_devs(
         |[t1, p1, p2, k, eta]: &[f64; 5]| {
             crate::compression::isentropic_t_rise_compression(*t1, *p1, *p2, *k, *eta)
@@ -85,8 +87,10 @@ pub fn polytropic_exponent_u<T: Float>(
     k: Measured<T>,
     eta_p: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let r = crate::compression::polytropic_exponent(k.value(), eta_p.value())?;
-    let plain_result = [r];
+    let plain_result = {
+        let r = crate::compression::polytropic_exponent(k.value(), eta_p.value())?;
+        [r]
+    };
     let (spread, warning) = std_devs(
         |[k, eta_p]: &[f64; 2]| {
             crate::compression::polytropic_exponent(*k, *eta_p)
@@ -125,8 +129,10 @@ pub fn polytropic_efficiency_from_exponent_u<T: Float>(
     k: Measured<T>,
     n: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let r = crate::compression::polytropic_efficiency_from_exponent(k.value(), n.value())?;
-    let plain_result = [r];
+    let plain_result = {
+        let r = crate::compression::polytropic_efficiency_from_exponent(k.value(), n.value())?;
+        [r]
+    };
     let (spread, warning) = std_devs(
         |[k, n]: &[f64; 2]| {
             crate::compression::polytropic_efficiency_from_exponent(*k, *n)
@@ -166,12 +172,14 @@ pub fn isentropic_efficiency_from_polytropic_u<T: Float>(
     k: Measured<T>,
     eta_p: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let r = crate::compression::isentropic_efficiency_from_polytropic(
-        pressure_ratio.value(),
-        k.value(),
-        eta_p.value(),
-    )?;
-    let plain_result = [r];
+    let plain_result = {
+        let r = crate::compression::isentropic_efficiency_from_polytropic(
+            pressure_ratio.value(),
+            k.value(),
+            eta_p.value(),
+        )?;
+        [r]
+    };
     let (spread, warning) = std_devs(
         |[pressure_ratio, k, eta_p]: &[f64; 3]| {
             crate::compression::isentropic_efficiency_from_polytropic(*pressure_ratio, *k, *eta_p)
@@ -219,12 +227,14 @@ pub fn polytropic_efficiency_from_isentropic_u<T: Float>(
     k: Measured<T>,
     eta_s: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let r = crate::compression::polytropic_efficiency_from_isentropic(
-        pressure_ratio.value(),
-        k.value(),
-        eta_s.value(),
-    )?;
-    let plain_result = [r];
+    let plain_result = {
+        let r = crate::compression::polytropic_efficiency_from_isentropic(
+            pressure_ratio.value(),
+            k.value(),
+            eta_s.value(),
+        )?;
+        [r]
+    };
     let (spread, warning) = std_devs(
         |[pressure_ratio, k, eta_s]: &[f64; 3]| {
             crate::compression::polytropic_efficiency_from_isentropic(*pressure_ratio, *k, *eta_s)
@@ -271,8 +281,10 @@ pub fn compression_power_u<T: Float>(
     work_per_mol: Measured<T>,
     molar_flow: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let r = crate::compression::compression_power(work_per_mol.value(), molar_flow.value())?;
-    let plain_result = [r];
+    let plain_result = {
+        let r = crate::compression::compression_power(work_per_mol.value(), molar_flow.value())?;
+        [r]
+    };
     let (spread, warning) = std_devs(
         |[work_per_mol, molar_flow]: &[f64; 2]| {
             crate::compression::compression_power(*work_per_mol, *molar_flow)
@@ -315,12 +327,14 @@ pub fn compression_power_mass_u<T: Float>(
     molar_mass: Measured<T>,
     mass_flow: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let r = crate::compression::compression_power_mass(
-        work_per_mol.value(),
-        molar_mass.value(),
-        mass_flow.value(),
-    )?;
-    let plain_result = [r];
+    let plain_result = {
+        let r = crate::compression::compression_power_mass(
+            work_per_mol.value(),
+            molar_mass.value(),
+            mass_flow.value(),
+        )?;
+        [r]
+    };
     let (spread, warning) = std_devs(
         |[work_per_mol, molar_mass, mass_flow]: &[f64; 3]| {
             crate::compression::compression_power_mass(*work_per_mol, *molar_mass, *mass_flow)
@@ -367,8 +381,10 @@ pub fn mass_flow_parameter_u<T: Float>(
     mach: Measured<T>,
     k: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let r = crate::nozzle::mass_flow_parameter(mach.value(), k.value())?;
-    let plain_result = [r];
+    let plain_result = {
+        let r = crate::nozzle::mass_flow_parameter(mach.value(), k.value())?;
+        [r]
+    };
     let (spread, warning) = std_devs(
         |[mach, k]: &[f64; 2]| {
             crate::nozzle::mass_flow_parameter(*mach, *k)
@@ -404,8 +420,10 @@ pub fn mass_flow_parameter_u<T: Float>(
 /// assert!(r.std_dev >= 0.0);
 /// ```
 pub fn choked_flow_parameter_u<T: Float>(k: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    let r = crate::nozzle::choked_flow_parameter(k.value())?;
-    let plain_result = [r];
+    let plain_result = {
+        let r = crate::nozzle::choked_flow_parameter(k.value())?;
+        [r]
+    };
     let (spread, warning) = std_devs(
         |[k]: &[f64; 1]| crate::nozzle::choked_flow_parameter(*k).ok().map(|r| [r]),
         &["k"],
@@ -444,15 +462,17 @@ pub fn mass_flow_u<T: Float>(
     k: Measured<T>,
     r: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let r = crate::nozzle::mass_flow(
-        area.value(),
-        mach.value(),
-        p0.value(),
-        t0.value(),
-        k.value(),
-        r.value(),
-    )?;
-    let plain_result = [r];
+    let plain_result = {
+        let r = crate::nozzle::mass_flow(
+            area.value(),
+            mach.value(),
+            p0.value(),
+            t0.value(),
+            k.value(),
+            r.value(),
+        )?;
+        [r]
+    };
     let (spread, warning) = std_devs(
         |[area, mach, p0, t0, k, r]: &[f64; 6]| {
             crate::nozzle::mass_flow(*area, *mach, *p0, *t0, *k, *r)
@@ -508,14 +528,16 @@ pub fn throat_area_for_mass_flow_u<T: Float>(
     k: Measured<T>,
     r: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let r = crate::nozzle::throat_area_for_mass_flow(
-        mdot.value(),
-        p0.value(),
-        t0.value(),
-        k.value(),
-        r.value(),
-    )?;
-    let plain_result = [r];
+    let plain_result = {
+        let r = crate::nozzle::throat_area_for_mass_flow(
+            mdot.value(),
+            p0.value(),
+            t0.value(),
+            k.value(),
+            r.value(),
+        )?;
+        [r]
+    };
     let (spread, warning) = std_devs(
         |[mdot, p0, t0, k, r]: &[f64; 5]| {
             crate::nozzle::throat_area_for_mass_flow(*mdot, *p0, *t0, *k, *r)
@@ -563,8 +585,10 @@ pub fn throat_area_for_mass_flow_u<T: Float>(
 /// assert!(r.std_dev >= 0.0);
 /// ```
 pub fn critical_pressure_ratio_u<T: Float>(k: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    let r = crate::nozzle::critical_pressure_ratio(k.value())?;
-    let plain_result = [r];
+    let plain_result = {
+        let r = crate::nozzle::critical_pressure_ratio(k.value())?;
+        [r]
+    };
     let (spread, warning) = std_devs(
         |[k]: &[f64; 1]| crate::nozzle::critical_pressure_ratio(*k).ok().map(|r| [r]),
         &["k"],
@@ -599,8 +623,10 @@ pub fn nozzle_pressure_ratios_u<T: Float>(
     area_ratio: Measured<T>,
     k: Measured<T>,
 ) -> Result<[Uncertain<T>; 3], UncertainError> {
-    let r = crate::nozzle::nozzle_pressure_ratios(area_ratio.value(), k.value())?;
-    let plain_result = [r.0, r.1, r.2];
+    let plain_result = {
+        let r = crate::nozzle::nozzle_pressure_ratios(area_ratio.value(), k.value())?;
+        [r.0, r.1, r.2]
+    };
     let (spread, warning) = std_devs(
         |[area_ratio, k]: &[f64; 2]| {
             crate::nozzle::nozzle_pressure_ratios(*area_ratio, *k)
@@ -639,12 +665,14 @@ pub fn nozzle_shock_location_u<T: Float>(
     back_pressure_ratio: Measured<T>,
     k: Measured<T>,
 ) -> Result<[Uncertain<T>; 4], UncertainError> {
-    let r = crate::nozzle::nozzle_shock_location(
-        area_ratio.value(),
-        back_pressure_ratio.value(),
-        k.value(),
-    )?;
-    let plain_result = [r.0, r.1, r.2, r.3];
+    let plain_result = {
+        let r = crate::nozzle::nozzle_shock_location(
+            area_ratio.value(),
+            back_pressure_ratio.value(),
+            k.value(),
+        )?;
+        [r.0, r.1, r.2, r.3]
+    };
     let (spread, warning) = std_devs(
         |[area_ratio, back_pressure_ratio, k]: &[f64; 3]| {
             crate::nozzle::nozzle_shock_location(*area_ratio, *back_pressure_ratio, *k)
@@ -691,12 +719,14 @@ pub fn thrust_coefficient_u<T: Float>(
     ambient_pressure_ratio: Measured<T>,
     k: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let r = crate::nozzle::thrust_coefficient(
-        area_ratio.value(),
-        ambient_pressure_ratio.value(),
-        k.value(),
-    )?;
-    let plain_result = [r];
+    let plain_result = {
+        let r = crate::nozzle::thrust_coefficient(
+            area_ratio.value(),
+            ambient_pressure_ratio.value(),
+            k.value(),
+        )?;
+        [r]
+    };
     let (spread, warning) = std_devs(
         |[area_ratio, ambient_pressure_ratio, k]: &[f64; 3]| {
             crate::nozzle::thrust_coefficient(*area_ratio, *ambient_pressure_ratio, *k)
@@ -744,8 +774,10 @@ pub fn characteristic_velocity_u<T: Float>(
     k: Measured<T>,
     r: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let r = crate::nozzle::characteristic_velocity(t0.value(), k.value(), r.value())?;
-    let plain_result = [r];
+    let plain_result = {
+        let r = crate::nozzle::characteristic_velocity(t0.value(), k.value(), r.value())?;
+        [r]
+    };
     let (spread, warning) = std_devs(
         |[t0, k, r]: &[f64; 3]| {
             crate::nozzle::characteristic_velocity(*t0, *k, *r)
@@ -788,11 +820,13 @@ pub fn specific_impulse_u<T: Float>(
     thrust_coefficient: Measured<T>,
     characteristic_velocity: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let r = crate::nozzle::specific_impulse(
-        thrust_coefficient.value(),
-        characteristic_velocity.value(),
-    )?;
-    let plain_result = [r];
+    let plain_result = {
+        let r = crate::nozzle::specific_impulse(
+            thrust_coefficient.value(),
+            characteristic_velocity.value(),
+        )?;
+        [r]
+    };
     let (spread, warning) = std_devs(
         |[thrust_coefficient, characteristic_velocity]: &[f64; 2]| {
             crate::nozzle::specific_impulse(*thrust_coefficient, *characteristic_velocity)
@@ -836,8 +870,10 @@ pub fn specific_impulse_u<T: Float>(
 pub fn isothermal_choke_pressure_ratio_u<T: Float>(
     loss: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let r = crate::pipe_flow::isothermal_choke_pressure_ratio(loss.value())?;
-    let plain_result = [r];
+    let plain_result = {
+        let r = crate::pipe_flow::isothermal_choke_pressure_ratio(loss.value())?;
+        [r]
+    };
     let (spread, warning) = std_devs(
         |[loss]: &[f64; 1]| {
             crate::pipe_flow::isothermal_choke_pressure_ratio(*loss)
@@ -881,16 +917,18 @@ pub fn isothermal_outlet_pressure_u<T: Float>(
     length: Measured<T>,
     diameter: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let r = crate::pipe_flow::isothermal_outlet_pressure(
-        p1.value(),
-        mass_flux.value(),
-        temperature.value(),
-        gas_constant.value(),
-        friction_factor.value(),
-        length.value(),
-        diameter.value(),
-    )?;
-    let plain_result = [r];
+    let plain_result = {
+        let r = crate::pipe_flow::isothermal_outlet_pressure(
+            p1.value(),
+            mass_flux.value(),
+            temperature.value(),
+            gas_constant.value(),
+            friction_factor.value(),
+            length.value(),
+            diameter.value(),
+        )?;
+        [r]
+    };
     let (spread, warning) = std_devs(
         |[
             p1,
@@ -974,16 +1012,18 @@ pub fn isothermal_inlet_pressure_u<T: Float>(
     length: Measured<T>,
     diameter: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let r = crate::pipe_flow::isothermal_inlet_pressure(
-        p2.value(),
-        mass_flux.value(),
-        temperature.value(),
-        gas_constant.value(),
-        friction_factor.value(),
-        length.value(),
-        diameter.value(),
-    )?;
-    let plain_result = [r];
+    let plain_result = {
+        let r = crate::pipe_flow::isothermal_inlet_pressure(
+            p2.value(),
+            mass_flux.value(),
+            temperature.value(),
+            gas_constant.value(),
+            friction_factor.value(),
+            length.value(),
+            diameter.value(),
+        )?;
+        [r]
+    };
     let (spread, warning) = std_devs(
         |[
             p2,
@@ -1064,13 +1104,15 @@ pub fn volumetric_flow_at_reference_u<T: Float>(
     reference_pressure: Measured<T>,
     reference_temperature: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let r = crate::pipe_flow::volumetric_flow_at_reference(
-        mass_flow.value(),
-        gas_constant.value(),
-        reference_pressure.value(),
-        reference_temperature.value(),
-    )?;
-    let plain_result = [r];
+    let plain_result = {
+        let r = crate::pipe_flow::volumetric_flow_at_reference(
+            mass_flow.value(),
+            gas_constant.value(),
+            reference_pressure.value(),
+            reference_temperature.value(),
+        )?;
+        [r]
+    };
     let (spread, warning) = std_devs(
         |[
             mass_flow,
@@ -1139,16 +1181,18 @@ pub fn isothermal_mass_flux_u<T: Float>(
     length: Measured<T>,
     diameter: Measured<T>,
 ) -> Result<[Uncertain<T>; 2], UncertainError> {
-    let r = crate::pipe_flow::isothermal_mass_flux(
-        p1.value(),
-        p2.value(),
-        temperature.value(),
-        gas_constant.value(),
-        friction_factor.value(),
-        length.value(),
-        diameter.value(),
-    )?;
-    let plain_result = [r.mass_flux, r.outlet_pressure];
+    let plain_result = {
+        let r = crate::pipe_flow::isothermal_mass_flux(
+            p1.value(),
+            p2.value(),
+            temperature.value(),
+            gas_constant.value(),
+            friction_factor.value(),
+            length.value(),
+            diameter.value(),
+        )?;
+        [r.mass_flux, r.outlet_pressure]
+    };
     let (spread, warning) = std_devs(
         |[
             p1,
@@ -1230,21 +1274,23 @@ pub fn adiabatic_mass_flux_u<T: Float>(
     gas_constant: Measured<T>,
     loss: Measured<T>,
 ) -> Result<[Uncertain<T>; 5], UncertainError> {
-    let r = crate::pipe_flow::adiabatic_mass_flux(
-        gamma.value(),
-        p1.value(),
-        t1.value(),
-        p2.value(),
-        gas_constant.value(),
-        loss.value(),
-    )?;
-    let plain_result = [
-        r.mass_flux,
-        r.mach1,
-        r.mach2,
-        r.temperature2,
-        r.outlet_pressure,
-    ];
+    let plain_result = {
+        let r = crate::pipe_flow::adiabatic_mass_flux(
+            gamma.value(),
+            p1.value(),
+            t1.value(),
+            p2.value(),
+            gas_constant.value(),
+            loss.value(),
+        )?;
+        [
+            r.mass_flux,
+            r.mach1,
+            r.mach2,
+            r.temperature2,
+            r.outlet_pressure,
+        ]
+    };
     let (spread, warning) = std_devs(
         |[gamma, p1, t1, p2, gas_constant, loss]: &[f64; 6]| {
             crate::pipe_flow::adiabatic_mass_flux(*gamma, *p1, *t1, *p2, *gas_constant, *loss)

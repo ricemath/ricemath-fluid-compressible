@@ -51,6 +51,8 @@
 //! adiabatic flow, and the `_u` and `_propagate` forms (not in this task). The work needs no
 //! caller memory: each solve is a bisection with fixed variables.
 
+pub use crate::uncertain_rest::{isothermal_choke_pressure_ratio_u, isothermal_outlet_pressure_u, isothermal_inlet_pressure_u, volumetric_flow_at_reference_u, isothermal_mass_flux_u, adiabatic_mass_flux_u};
+
 use crate::error::{Error, check_gamma, check_non_negative, check_positive, value};
 use crate::fanno::fanno_friction_parameter;
 use crate::fanno::{fanno_pressure_ratio, fanno_temperature_ratio};

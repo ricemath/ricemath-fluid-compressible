@@ -108,8 +108,7 @@ use crate::uncertain::{Measured, Uncertain, UncertainError};
 /// assert!({'r' if count == 1 else 'r[0]'}.std_dev >= 0.0);
 /// ```
 pub fn {name}_u<T: Float>({args}) -> Result<{out}, UncertainError> {{
-    let r = crate::{path}({plain})?;
-    let plain_result = [{extract}];
+    let plain_result = {{ let r = crate::{path}({plain})?; [{extract}] }};
     let (spread, warning) = std_devs(
         |[{', '.join(params)}]: &[f64; {n}]| crate::{path}({deref}).ok().map(|r| [{extract}]),
         &[{names}], &[{value}], &[{sd}],

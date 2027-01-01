@@ -7,7 +7,7 @@ throat_area_for_mass_flow	yes	native	-	rounded	yes		2.333355315510635_f64, 1e6, 
 critical_pressure_ratio	yes	native	-	rounded	yes		1.4_f64	uncertain: to do
 discharge_mass_flow	yes	native	yes	rounded	yes		0.001_f64, 1e6, 300.0, 0.8e6, 1.4, 287.05, 1.0	
 nozzle_pressure_ratios	yes	native	-	rounded	yes		2.0_f64, 1.4	uncertain: to do
-nozzle_regime	yes	native	-	rounded	yes		2.0_f64, 0.7, 1.4	uncertain: to do
+nozzle_regime	yes	native	-	rounded	yes		2.0_f64, 0.7, 1.4	uncertain: the result is a classification, not a real number
 nozzle_shock_location	yes	native	-	rounded	yes		2.0_f64, 0.7, 1.4	uncertain: to do
 thrust_coefficient	yes	native	-	rounded	yes		2.0_f64, 0.0, 1.4	uncertain: to do
 thrust	yes	native	yes	rounded	yes		0.001_f64, 1e6, 1.5	
