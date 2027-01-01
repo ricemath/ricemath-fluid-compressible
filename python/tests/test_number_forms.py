@@ -213,13 +213,13 @@ def test_plain_calls_use_original_backend():
     """Given plain floats, when dispatched, then the installed backend remains responsible."""
     import pyrmathfluidcompressible as package
 
-    original = getattr(isentropic_temperature_ratio, "__wrapped__")
+    original = isentropic_temperature_ratio.__wrapped__
     expected = original(1.4, 2.0)
     assert struct.pack("d", isentropic_temperature_ratio(1.4, 2.0)) == struct.pack(
         "d", expected
     )
-    if getattr(package, "_backend") == "pyo3":
-        native = getattr(package, "_pyo3")
+    if package._backend == "pyo3":
+        native = package._pyo3
         assert original is native.isentropic_temperature_ratio
 
 
@@ -244,8 +244,8 @@ def test_pipeline_float32_and_unsupported_structure_forms():
         "p1": 6e6,
         "p2": 5e6,
     }
-    flow = getattr(nozzle, "pipeline_flow")
-    flow_all = getattr(nozzle, "pipeline_flow_all")
+    flow = nozzle.pipeline_flow
+    flow_all = nozzle.pipeline_flow_all
     single = {name: np.float32(value) for name, value in inputs.items()}
     assert flow("weymouth", **single) == flow("weymouth", single=True, **single)
     assert flow_all(**single) == flow_all(single=True, **single)
