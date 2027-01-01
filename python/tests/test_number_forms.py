@@ -138,7 +138,14 @@ def test_each_ratio_and_integer_example():
                 with pytest.raises((ValueError, ArithmeticError)):
                     function(*integers)
             else:
-                assert float(function(*integers)) == float(expected), name
+                exact = [Fraction(value) for value in integers]
+                if name == "compression_power":
+                    expected = exact[0] * exact[1]
+                elif name == "compression_power_mass":
+                    expected = exact[0] * exact[2] / exact[1]
+                else:
+                    expected = exact[0] * exact[1] * exact[3] / exact[2]
+                assert function(*integers) == expected, name
 
 
 def test_each_float32_example():
