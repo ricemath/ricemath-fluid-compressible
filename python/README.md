@@ -2251,10 +2251,66 @@ The [technical document](https://github.com/ricemath/ricemath-fluid-compressible
 
 ## Number types
 
-The functions accept Python `float` and `int` arguments.
-A function without a suffix calculates in f64 and returns a Python `float`.
-An `_f32` function rounds all floating inputs to f32 and calculates in f32.
-It returns the f32 result as a Python `float` of exactly the same value.
+The plain name selects a form from its real arguments. Python `float` inputs use
+f64 and keep the same result bits. All `numpy.float32` inputs select f32; the
+package never imports numpy for you. The existing `_f32` names also remain
+available and return a Python `float` with the f32 value.
+
+All `int` or `fractions.Fraction` inputs select the integer or ratio form.
+A rounded form converts each input once to f64. An integer which f64 cannot hold
+exactly, such as `2**53 + 1`, raises an error. Exact forms return a `Fraction`:
+`nozzle_pipeline.compression_power`, `nozzle_pipeline.compression_power_mass`, and
+`pipe_flow.volumetric_flow_at_reference`. Ratio numerators and denominators must
+fit signed 64 bits, as must an exact result. A zero denominator is an error.
+`bool` is refused. Branch and regime codes do not select the number form.
+
+A `float` beside an integer or fraction selects the plain form; each integer is
+checked for exact conversion. For example:
+
+```python
+from fractions import Fraction
+import pyrmathfluidcompressible as flow
+from pyrmathfluidcompressible import nozzle_pipeline as nozzle
+
+print(f"{flow.isentropic_temperature_ratio(1.4, 2.0):.6f}")
+print(f"{flow.isentropic_temperature_ratio(2, 1):.6f}")
+print(nozzle.compression_power(Fraction(3, 2), Fraction(2, 3)))
+```
+
+Output:
+
+```text
+1.800000
+1.500000
+1
+```
+
+With numpy already imported, single precision uses the same name:
+
+```python
+import numpy as np
+import pyrmathfluidcompressible as flow
+
+print(f"{flow.isentropic_temperature_ratio(np.float32(1.4), np.float32(2)):.6f}")
+```
+
+Output:
+
+```text
+1.800000
+```
+
+The register has no ratio or integer forms for
+`isentropic_mach_from_area_ratio`, `oblique_shock_wave_angle`, or
+`high_speed.conical_shock_wave_angle_taylor_maccoll`: their enum argument has no
+C ratio binding. These forms raise `TypeError` for exact inputs.
+
+The pipeline functions take an input structure in C. They keep f64 and f32
+(selected with `single=True`) without adding ratio or integer structures:
+`pipeline_flow`, `pipeline_flow_all`, `pipeline_inlet_pressure`,
+`pipeline_outlet_pressure`, `pipeline_length`, and `pipeline_diameter` in
+`nozzle_pipeline`. The library allocates no buffers for these calls.
+`batch_kernel` and the batch array functions have no Python binding.
 
 ## Accuracy
 

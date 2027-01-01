@@ -13,6 +13,7 @@ from . import _errors
 from ._functions import FUNCTIONS
 from ._functions import Regime as _CtypesRegime
 from ._native import LibraryNotFoundError, load
+from ._number_forms import _install as _install_number_forms
 
 try:
     from . import _native_pyo3 as _pyo3
@@ -82,3 +83,5 @@ __all__ = [
     "UnknownCoreError",
 ]
 __all__ += list(FUNCTIONS)  # the 50 functions of the table and their `_f32` twins
+
+_install_number_forms(globals(), '')

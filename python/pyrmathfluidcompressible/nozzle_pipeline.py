@@ -9,10 +9,12 @@ import ctypes
 import functools
 import inspect
 from collections.abc import Callable
+from fractions import Fraction
 from typing import Any
 
 from . import _errors
 from ._native import Detail, load
+from ._number_forms import _install as _install_number_forms
 
 FORMULAS = (
     "weymouth",
@@ -193,9 +195,9 @@ isentropic_efficiency_from_polytropic: _Scalar
 isentropic_efficiency_from_polytropic_f32: _Scalar
 polytropic_efficiency_from_isentropic: _Scalar
 polytropic_efficiency_from_isentropic_f32: _Scalar
-compression_power: _Scalar
+compression_power: Callable[..., float | Fraction]
 compression_power_f32: _Scalar
-compression_power_mass: _Scalar
+compression_power_mass: Callable[..., float | Fraction]
 compression_power_mass_f32: _Scalar
 
 (nozzle_mass_flow_parameter, nozzle_mass_flow_parameter_f32) = _simple("nozzle_mass_flow_parameter")
@@ -386,3 +388,5 @@ pipeline_inlet_pressure: _Solver = _solver("inlet_pressure")
 pipeline_outlet_pressure: _Solver = _solver("outlet_pressure")
 pipeline_length: _Solver = _solver("length")
 pipeline_diameter: _Solver = _solver("diameter")
+
+_install_number_forms(globals(), 'nozzle_pipeline')

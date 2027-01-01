@@ -15,6 +15,7 @@ from typing import Any, NamedTuple
 
 from . import _errors
 from ._native import Detail, load
+from ._number_forms import _install as _install_number_forms
 
 try:
     _pyo3 = importlib.import_module("._native_pyo3", __package__)
@@ -218,3 +219,5 @@ __all__ = [
     "vibrational_normal_shock",
     "vibrational_normal_shock_f32",
 ]
+
+_install_number_forms(globals(), 'high_speed')
