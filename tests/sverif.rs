@@ -182,6 +182,8 @@ fn call_new<T: Float>(name: &str, a: &[T]) -> S<T> {
         "shock_polar_pressure_p" => {
             e(shock_polar::shock_polar_pressure(a[0], a[1], a[2]).map(|x| x.1))
         }
+        "adiabatic_mass_flux" => e(p::adiabatic_mass_flux(a[0], a[1], a[2], a[3], a[4], a[5]).map(|s| s.mass_flux)),
+        "isothermal_inlet_pressure" => e(p::isothermal_inlet_pressure(a[0], a[1], a[2], a[3], a[4], a[5], a[6])),
         "pipeline_flow" => {
             use pipeline::{PipelineInput, PIPELINE_FORMULAS};
             let input = PipelineInput {
