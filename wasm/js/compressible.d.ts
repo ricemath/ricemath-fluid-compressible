@@ -1,3 +1,6 @@
+// @generated number-form regions: tools/wasm/gen_number_forms.py; other code is maintained by hand.
+export interface Ratio { num: bigint; den: bigint }
+export type RatioInput = bigint | Ratio;
 export declare const STATUS: Readonly<{
   OK: 0; INVALID_INPUT: 1; NO_VALUE: 2; NO_CONVERGENCE: 3;
   NULL_POINTER: 4; PANIC: 5; UNKNOWN_ERROR: 6; BAD_CALL: 100;
@@ -126,6 +129,107 @@ export interface Functions {
   rayleighTotalTemperatureRatio(gamma: number | MeasuredInput, mach: number | MeasuredInput): Measured;
   rayleighVelocityRatio(gamma: number, mach: number): number;
   rayleighVelocityRatio(gamma: number | MeasuredInput, mach: number | MeasuredInput): Measured;
+
+// @generated number forms Functions
+  fannoTemperatureRatioF32(gamma: number, mach: number): number;
+  fannoTemperatureRatioRatio(gamma: RatioInput, mach: RatioInput): number;
+  fannoPressureRatioF32(gamma: number, mach: number): number;
+  fannoPressureRatioRatio(gamma: RatioInput, mach: RatioInput): number;
+  fannoDensityRatioF32(gamma: number, mach: number): number;
+  fannoDensityRatioRatio(gamma: RatioInput, mach: RatioInput): number;
+  fannoVelocityRatioF32(gamma: number, mach: number): number;
+  fannoVelocityRatioRatio(gamma: RatioInput, mach: RatioInput): number;
+  fannoTotalPressureRatioF32(gamma: number, mach: number): number;
+  fannoTotalPressureRatioRatio(gamma: RatioInput, mach: RatioInput): number;
+  fannoFrictionParameterF32(gamma: number, mach: number): number;
+  fannoFrictionParameterRatio(gamma: RatioInput, mach: RatioInput): number;
+  fannoMachFromFrictionParameterF32(gamma: number, value: number, regime: Regime): number;
+  fannoMachFromFrictionParameterRatio(gamma: RatioInput, value: RatioInput, regime: Regime): number;
+  fannoMachFromTotalPressureRatioF32(gamma: number, ratio: number, regime: Regime): number;
+  fannoMachFromTotalPressureRatioRatio(gamma: RatioInput, ratio: RatioInput, regime: Regime): number;
+  fannoMachFromTemperatureRatioF32(gamma: number, ratio: number): number;
+  fannoMachFromTemperatureRatioRatio(gamma: RatioInput, ratio: RatioInput): number;
+  fannoMachFromPressureRatioF32(gamma: number, ratio: number): number;
+  fannoMachFromPressureRatioRatio(gamma: RatioInput, ratio: RatioInput): number;
+  isentropicTemperatureRatioF32(gamma: number, mach: number): number;
+  isentropicTemperatureRatioRatio(gamma: RatioInput, mach: RatioInput): number;
+  isentropicPressureRatioF32(gamma: number, mach: number): number;
+  isentropicPressureRatioRatio(gamma: RatioInput, mach: RatioInput): number;
+  isentropicDensityRatioF32(gamma: number, mach: number): number;
+  isentropicDensityRatioRatio(gamma: RatioInput, mach: RatioInput): number;
+  isentropicAreaRatioF32(gamma: number, mach: number): number;
+  isentropicAreaRatioRatio(gamma: RatioInput, mach: RatioInput): number;
+  isentropicMachFromTemperatureRatioF32(gamma: number, ratio: number): number;
+  isentropicMachFromTemperatureRatioRatio(gamma: RatioInput, ratio: RatioInput): number;
+  isentropicMachFromPressureRatioF32(gamma: number, ratio: number): number;
+  isentropicMachFromPressureRatioRatio(gamma: RatioInput, ratio: RatioInput): number;
+  isentropicMachFromDensityRatioF32(gamma: number, ratio: number): number;
+  isentropicMachFromDensityRatioRatio(gamma: RatioInput, ratio: RatioInput): number;
+  isentropicMachFromAreaRatioF32(gamma: number, ratio: number, regime: Regime): number;
+  normalShockMachF32(gamma: number, mach: number): number;
+  normalShockMachRatio(gamma: RatioInput, mach: RatioInput): number;
+  normalShockPressureRatioF32(gamma: number, mach: number): number;
+  normalShockPressureRatioRatio(gamma: RatioInput, mach: RatioInput): number;
+  normalShockDensityRatioF32(gamma: number, mach: number): number;
+  normalShockDensityRatioRatio(gamma: RatioInput, mach: RatioInput): number;
+  normalShockTemperatureRatioF32(gamma: number, mach: number): number;
+  normalShockTemperatureRatioRatio(gamma: RatioInput, mach: RatioInput): number;
+  normalShockTotalPressureRatioF32(gamma: number, mach: number): number;
+  normalShockTotalPressureRatioRatio(gamma: RatioInput, mach: RatioInput): number;
+  normalShockPitotRatioF32(gamma: number, mach: number): number;
+  normalShockPitotRatioRatio(gamma: RatioInput, mach: RatioInput): number;
+  normalShockMachFromPressureRatioF32(gamma: number, ratio: number): number;
+  normalShockMachFromPressureRatioRatio(gamma: RatioInput, ratio: RatioInput): number;
+  normalShockMachFromDensityRatioF32(gamma: number, ratio: number): number;
+  normalShockMachFromDensityRatioRatio(gamma: RatioInput, ratio: RatioInput): number;
+  normalShockMachFromTemperatureRatioF32(gamma: number, ratio: number): number;
+  normalShockMachFromTemperatureRatioRatio(gamma: RatioInput, ratio: RatioInput): number;
+  normalShockMachFromDownstreamMachF32(gamma: number, mach2: number): number;
+  normalShockMachFromDownstreamMachRatio(gamma: RatioInput, mach2: RatioInput): number;
+  normalShockMachFromTotalPressureRatioF32(gamma: number, ratio: number): number;
+  normalShockMachFromTotalPressureRatioRatio(gamma: RatioInput, ratio: RatioInput): number;
+  obliqueShockDeflectionF32(gamma: number, mach: number, beta: number): number;
+  obliqueShockDeflectionRatio(gamma: RatioInput, mach: RatioInput, beta: RatioInput): number;
+  obliqueShockDownstreamMachF32(gamma: number, mach: number, beta: number): number;
+  obliqueShockDownstreamMachRatio(gamma: RatioInput, mach: RatioInput, beta: RatioInput): number;
+  obliqueShockMaxDeflectionF32(gamma: number, mach: number): number;
+  obliqueShockMaxDeflectionRatio(gamma: RatioInput, mach: RatioInput): number;
+  obliqueShockMaxDeflectionWaveAngleF32(gamma: number, mach: number): number;
+  obliqueShockMaxDeflectionWaveAngleRatio(gamma: RatioInput, mach: RatioInput): number;
+  obliqueShockSonicWaveAngleF32(gamma: number, mach: number): number;
+  obliqueShockSonicWaveAngleRatio(gamma: RatioInput, mach: RatioInput): number;
+  obliqueShockSonicDeflectionF32(gamma: number, mach: number): number;
+  obliqueShockSonicDeflectionRatio(gamma: RatioInput, mach: RatioInput): number;
+  obliqueShockWaveAngleF32(gamma: number, mach: number, theta: number, branch: ShockBranch): number;
+  prandtlMeyerAngleF32(gamma: number, mach: number): number;
+  prandtlMeyerAngleRatio(gamma: RatioInput, mach: RatioInput): number;
+  prandtlMeyerMaxAngleF32(gamma: number): number;
+  prandtlMeyerMaxAngleRatio(gamma: RatioInput): number;
+  prandtlMeyerMachF32(gamma: number, nu: number): number;
+  prandtlMeyerMachRatio(gamma: RatioInput, nu: RatioInput): number;
+  expansionFanMachF32(gamma: number, mach: number, turn: number): number;
+  expansionFanMachRatio(gamma: RatioInput, mach: RatioInput, turn: RatioInput): number;
+  machAngleF32(mach: number): number;
+  machAngleRatio(mach: RatioInput): number;
+  rayleighPressureRatioF32(gamma: number, mach: number): number;
+  rayleighPressureRatioRatio(gamma: RatioInput, mach: RatioInput): number;
+  rayleighTemperatureRatioF32(gamma: number, mach: number): number;
+  rayleighTemperatureRatioRatio(gamma: RatioInput, mach: RatioInput): number;
+  rayleighDensityRatioF32(gamma: number, mach: number): number;
+  rayleighDensityRatioRatio(gamma: RatioInput, mach: RatioInput): number;
+  rayleighVelocityRatioF32(gamma: number, mach: number): number;
+  rayleighVelocityRatioRatio(gamma: RatioInput, mach: RatioInput): number;
+  rayleighTotalTemperatureRatioF32(gamma: number, mach: number): number;
+  rayleighTotalTemperatureRatioRatio(gamma: RatioInput, mach: RatioInput): number;
+  rayleighTotalPressureRatioF32(gamma: number, mach: number): number;
+  rayleighTotalPressureRatioRatio(gamma: RatioInput, mach: RatioInput): number;
+  rayleighMachFromTotalTemperatureRatioF32(gamma: number, ratio: number, regime: Regime): number;
+  rayleighMachFromTotalTemperatureRatioRatio(gamma: RatioInput, ratio: RatioInput, regime: Regime): number;
+  rayleighMachFromTotalPressureRatioF32(gamma: number, ratio: number, regime: Regime): number;
+  rayleighMachFromTotalPressureRatioRatio(gamma: RatioInput, ratio: RatioInput, regime: Regime): number;
+  rayleighMachFromPressureRatioF32(gamma: number, ratio: number): number;
+  rayleighMachFromPressureRatioRatio(gamma: RatioInput, ratio: RatioInput): number;
+// end number forms Functions
 }
 /** X28: angles in radians; `thetaV` is the vibration temperature, in the unit of the temperatures. */
 export interface HighSpeedFunctions {
@@ -141,6 +245,30 @@ export interface HighSpeedFunctions {
   vibrationalIsentropicMach: (gamma: number, thetaV: number, totalTemperature: number, temperature: number) => number;
   vibrationalIsentropicPressureRatio: (gamma: number, thetaV: number, totalTemperature: number, temperature: number) => number;
   vibrationalNormalShock: (gamma: number, thetaV: number, mach: number, temperature: number) => Record<'pressureRatio' | 'densityRatio' | 'temperatureRatio', number>;
+
+// @generated number forms HighSpeedFunctions
+  conicalShockFlowTaylorMaccollF32(gamma: number, mach: number, beta: number): Record<'coneAngle' | 'surfaceMach' | 'surfacePressureRatio', number>;
+  conicalShockFlowTaylorMaccollRatio(gamma: RatioInput, mach: RatioInput, beta: RatioInput): Record<'coneAngle' | 'surfaceMach' | 'surfacePressureRatio', number>;
+  conicalShockMaxConeAngleTaylorMaccollF32(gamma: number, mach: number): number;
+  conicalShockMaxConeAngleTaylorMaccollRatio(gamma: RatioInput, mach: RatioInput): number;
+  conicalShockWaveAngleTaylorMaccollF32(gamma: number, mach: number, coneAngle: number, branch: ShockBranch): number;
+  obliqueShockRegularReflectionF32(gamma: number, mach: number, incidentBeta: number, branch: ShockBranch): Record<'deflection' | 'intermediateMach' | 'reflectedWaveAngle' | 'wallAngle' | 'downstreamMach' | 'pressureRatio', number>;
+  obliqueShockRegularReflectionRatio(gamma: RatioInput, mach: RatioInput, incidentBeta: RatioInput, branch: ShockBranch): Record<'deflection' | 'intermediateMach' | 'reflectedWaveAngle' | 'wallAngle' | 'downstreamMach' | 'pressureRatio', number>;
+  endWallReflectedShockPressureRatioF32(gamma: number, incidentMach: number): number;
+  endWallReflectedShockPressureRatioRatio(gamma: RatioInput, incidentMach: RatioInput): number;
+  shockPolarVelocityF32(gamma: number, mach: number, beta: number): Record<'u' | 'v', number>;
+  shockPolarVelocityRatio(gamma: RatioInput, mach: RatioInput, beta: RatioInput): Record<'u' | 'v', number>;
+  shockPolarPressureF32(gamma: number, mach: number, beta: number): Record<'deflection' | 'pressureRatio', number>;
+  shockPolarPressureRatio(gamma: RatioInput, mach: RatioInput, beta: RatioInput): Record<'deflection' | 'pressureRatio', number>;
+  vibrationalGammaF32(gamma: number, thetaV: number, temperature: number): number;
+  vibrationalGammaRatio(gamma: RatioInput, thetaV: RatioInput, temperature: RatioInput): number;
+  vibrationalIsentropicMachF32(gamma: number, thetaV: number, totalTemperature: number, temperature: number): number;
+  vibrationalIsentropicMachRatio(gamma: RatioInput, thetaV: RatioInput, totalTemperature: RatioInput, temperature: RatioInput): number;
+  vibrationalIsentropicPressureRatioF32(gamma: number, thetaV: number, totalTemperature: number, temperature: number): number;
+  vibrationalIsentropicPressureRatioRatio(gamma: RatioInput, thetaV: RatioInput, totalTemperature: RatioInput, temperature: RatioInput): number;
+  vibrationalNormalShockF32(gamma: number, thetaV: number, mach: number, temperature: number): Record<'pressureRatio' | 'densityRatio' | 'temperatureRatio', number>;
+  vibrationalNormalShockRatio(gamma: RatioInput, thetaV: RatioInput, mach: RatioInput, temperature: RatioInput): Record<'pressureRatio' | 'densityRatio' | 'temperatureRatio', number>;
+// end number forms HighSpeedFunctions
 }
 /** Pipe flow with friction. SI units: Pa, K, J/(kg K), m, kg/(m^2 s). `friction` is the Darcy factor; `loss` is f L / D. */
 export interface PipeFlowFunctions {
@@ -152,6 +280,21 @@ export interface PipeFlowFunctions {
   adiabaticMassFlux: (gamma: number, p1: number, t1: number, p2: number, gasConstant: number, loss: number) =>
     { massFlux: number; mach1: number; mach2: number; temperature2: number; outletPressure: number; choked: boolean };
   volumetricFlowAtReference: (massFlow: number, gasConstant: number, referencePressure: number, referenceTemperature: number) => number;
+
+// @generated number forms PipeFlowFunctions
+  isothermalChokePressureRatioF32(loss: number): number;
+  isothermalChokePressureRatioRatio(loss: RatioInput): number;
+  isothermalMassFluxF32(p1: number, p2: number, temperature: number, gasConstant: number, friction: number, length: number, diameter: number): { massFlux: number; outletPressure: number; choked: boolean };
+  isothermalMassFluxRatio(p1: RatioInput, p2: RatioInput, temperature: RatioInput, gasConstant: RatioInput, friction: RatioInput, length: RatioInput, diameter: RatioInput): { massFlux: number; outletPressure: number; choked: boolean };
+  isothermalOutletPressureF32(p1: number, massFlux: number, temperature: number, gasConstant: number, friction: number, length: number, diameter: number): number;
+  isothermalOutletPressureRatio(p1: RatioInput, massFlux: RatioInput, temperature: RatioInput, gasConstant: RatioInput, friction: RatioInput, length: RatioInput, diameter: RatioInput): number;
+  isothermalInletPressureF32(p2: number, massFlux: number, temperature: number, gasConstant: number, friction: number, length: number, diameter: number): number;
+  isothermalInletPressureRatio(p2: RatioInput, massFlux: RatioInput, temperature: RatioInput, gasConstant: RatioInput, friction: RatioInput, length: RatioInput, diameter: RatioInput): number;
+  adiabaticMassFluxF32(gamma: number, p1: number, t1: number, p2: number, gasConstant: number, loss: number): { massFlux: number; mach1: number; mach2: number; temperature2: number; outletPressure: number; choked: boolean };
+  adiabaticMassFluxRatio(gamma: RatioInput, p1: RatioInput, t1: RatioInput, p2: RatioInput, gasConstant: RatioInput, loss: RatioInput): { massFlux: number; mach1: number; mach2: number; temperature2: number; outletPressure: number; choked: boolean };
+  volumetricFlowAtReferenceF32(massFlow: number, gasConstant: number, referencePressure: number, referenceTemperature: number): number;
+  volumetricFlowAtReferenceRatio(massFlow: RatioInput, gasConstant: RatioInput, referencePressure: RatioInput, referenceTemperature: RatioInput): Ratio;
+// end number forms PipeFlowFunctions
 }
 export interface NozzleFunctions {
   massFlowParameter: (mach: number, k: number) => number;
@@ -168,6 +311,37 @@ export interface NozzleFunctions {
   thrust: (throatArea: number, p0: number, coefficient: number) => number;
   characteristicVelocity: (t0: number, k: number, r: number) => number;
   specificImpulse: (thrustCoefficient: number, characteristicVelocity: number) => number;
+
+// @generated number forms NozzleFunctions
+  massFlowParameterF32(mach: number, k: number): number;
+  massFlowParameterRatio(mach: RatioInput, k: RatioInput): number;
+  chokedFlowParameterF32(k: number): number;
+  chokedFlowParameterRatio(k: RatioInput): number;
+  massFlowF32(area: number, mach: number, p0: number, t0: number, k: number, r: number): number;
+  massFlowRatio(area: RatioInput, mach: RatioInput, p0: RatioInput, t0: RatioInput, k: RatioInput, r: RatioInput): number;
+  chokedMassFlowF32(throatArea: number, p0: number, t0: number, k: number, r: number): number;
+  chokedMassFlowRatio(throatArea: RatioInput, p0: RatioInput, t0: RatioInput, k: RatioInput, r: RatioInput): number;
+  throatAreaForMassFlowF32(mdot: number, p0: number, t0: number, k: number, r: number): number;
+  throatAreaForMassFlowRatio(mdot: RatioInput, p0: RatioInput, t0: RatioInput, k: RatioInput, r: RatioInput): number;
+  criticalPressureRatioF32(k: number): number;
+  criticalPressureRatioRatio(k: RatioInput): number;
+  dischargeMassFlowF32(area: number, p0: number, t0: number, backPressure: number, k: number, r: number, dischargeCoefficient: number): { massFlow: number; choked: boolean };
+  dischargeMassFlowRatio(area: RatioInput, p0: RatioInput, t0: RatioInput, backPressure: RatioInput, k: RatioInput, r: RatioInput, dischargeCoefficient: RatioInput): { massFlow: number; choked: boolean };
+  pressureRatiosF32(areaRatio: number, k: number): { r1: number; r2: number; r3: number };
+  pressureRatiosRatio(areaRatio: RatioInput, k: RatioInput): { r1: number; r2: number; r3: number };
+  regimeF32(areaRatio: number, backPressureRatio: number, k: number): "subsonic" | "shockInside" | "overexpanded" | "design" | "underexpanded";
+  regimeRatio(areaRatio: RatioInput, backPressureRatio: RatioInput, k: RatioInput): "subsonic" | "shockInside" | "overexpanded" | "design" | "underexpanded";
+  shockLocationF32(areaRatio: number, backPressureRatio: number, k: number): { shockMach: number; shockAreaRatio: number; exitMach: number; totalPressureRatio: number };
+  shockLocationRatio(areaRatio: RatioInput, backPressureRatio: RatioInput, k: RatioInput): { shockMach: number; shockAreaRatio: number; exitMach: number; totalPressureRatio: number };
+  thrustCoefficientF32(areaRatio: number, ambientPressureRatio: number, k: number): number;
+  thrustCoefficientRatio(areaRatio: RatioInput, ambientPressureRatio: RatioInput, k: RatioInput): number;
+  thrustF32(throatArea: number, p0: number, coefficient: number): number;
+  thrustRatio(throatArea: RatioInput, p0: RatioInput, coefficient: RatioInput): number;
+  characteristicVelocityF32(t0: number, k: number, r: number): number;
+  characteristicVelocityRatio(t0: RatioInput, k: RatioInput, r: RatioInput): number;
+  specificImpulseF32(thrustCoefficient: number, characteristicVelocity: number): number;
+  specificImpulseRatio(thrustCoefficient: RatioInput, characteristicVelocity: RatioInput): number;
+// end number forms NozzleFunctions
 }
 export interface CompressionFunctions {
   isothermalWorkCompression: (p1: number, p2: number, t: number, z: number) => number;
@@ -179,6 +353,27 @@ export interface CompressionFunctions {
   polytropicEfficiencyFromIsentropic: (pressureRatio: number, k: number, etaS: number) => number;
   compressionPower: (workPerMol: number, molarFlow: number) => number;
   compressionPowerMass: (workPerMol: number, molarMass: number, massFlow: number) => number;
+
+// @generated number forms CompressionFunctions
+  isothermalWorkCompressionF32(p1: number, p2: number, t: number, z: number): number;
+  isothermalWorkCompressionRatio(p1: RatioInput, p2: RatioInput, t: RatioInput, z: RatioInput): number;
+  isentropicWorkCompressionF32(t1: number, k: number, p1: number, p2: number, z: number, eta: number): number;
+  isentropicWorkCompressionRatio(t1: RatioInput, k: RatioInput, p1: RatioInput, p2: RatioInput, z: RatioInput, eta: RatioInput): number;
+  isentropicTRiseCompressionF32(t1: number, p1: number, p2: number, k: number, eta: number): number;
+  isentropicTRiseCompressionRatio(t1: RatioInput, p1: RatioInput, p2: RatioInput, k: RatioInput, eta: RatioInput): number;
+  polytropicExponentF32(k: number, etaP: number): number;
+  polytropicExponentRatio(k: RatioInput, etaP: RatioInput): number;
+  polytropicEfficiencyFromExponentF32(k: number, n: number): number;
+  polytropicEfficiencyFromExponentRatio(k: RatioInput, n: RatioInput): number;
+  isentropicEfficiencyFromPolytropicF32(pressureRatio: number, k: number, etaP: number): number;
+  isentropicEfficiencyFromPolytropicRatio(pressureRatio: RatioInput, k: RatioInput, etaP: RatioInput): number;
+  polytropicEfficiencyFromIsentropicF32(pressureRatio: number, k: number, etaS: number): number;
+  polytropicEfficiencyFromIsentropicRatio(pressureRatio: RatioInput, k: RatioInput, etaS: RatioInput): number;
+  compressionPowerF32(workPerMol: number, molarFlow: number): number;
+  compressionPowerRatio(workPerMol: RatioInput, molarFlow: RatioInput): Ratio;
+  compressionPowerMassF32(workPerMol: number, molarMass: number, massFlow: number): number;
+  compressionPowerMassRatio(workPerMol: RatioInput, molarMass: RatioInput, massFlow: RatioInput): Ratio;
+// end number forms CompressionFunctions
 }
 export type PipelineFormulaName = "weymouth" | "panhandleA" | "panhandleB" | "spitzglassHigh" | "oliphant" | "fritzsche" | "muller" | "igt";
 export interface PipelineInput {
@@ -193,6 +388,15 @@ export interface PipelineFunctions {
   outletPressure: (formula: PipelineFormulaName, input: PipelineInput, q: number) => number;
   length: (formula: PipelineFormulaName, input: PipelineInput, q: number) => number;
   diameter: (formula: PipelineFormulaName, input: PipelineInput, q: number) => number;
+
+// @generated number forms PipelineFunctions
+  flowF32(formula: PipelineFormulaName, input: PipelineInput): number;
+  flowAllF32(input: PipelineInput): Record<PipelineFormulaName, number>;
+  inletPressureF32(formula: PipelineFormulaName, input: PipelineInput, q: number): number;
+  outletPressureF32(formula: PipelineFormulaName, input: PipelineInput, q: number): number;
+  lengthF32(formula: PipelineFormulaName, input: PipelineInput, q: number): number;
+  diameterF32(formula: PipelineFormulaName, input: PipelineInput, q: number): number;
+// end number forms PipelineFunctions
 }
 export interface Compressible {
   version: string;

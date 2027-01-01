@@ -46,6 +46,15 @@ function members(name) {
 const functions = members("Functions");
 sameNames(functions, Object.keys(m.f64), "interface Functions against m.f64");
 sameNames(functions, Object.keys(m.f32), "interface Functions against m.f32");
+for (const [group, type] of [
+  ["highSpeed", "HighSpeedFunctions"], ["pipeFlow", "PipeFlowFunctions"],
+  ["nozzle", "NozzleFunctions"], ["compression", "CompressionFunctions"],
+  ["pipeline", "PipelineFunctions"],
+]) {
+  for (const precision of ["f64", "f32"]) {
+    sameNames(members(type), Object.keys(m[group][precision]), `interface ${type} against ${group}.${precision}`);
+  }
+}
 const compressible = members("Compressible");
 sameNames(compressible, Object.keys(m), "interface Compressible against the loaded object");
 
