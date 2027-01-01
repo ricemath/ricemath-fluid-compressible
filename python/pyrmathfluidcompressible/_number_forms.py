@@ -187,7 +187,10 @@ def _make(
             if index < len(params) and params[index][1]
             else p
             for index, p in enumerate(original.parameters.values())
-        ]
+        ],
+        return_annotation=float | Fraction
+        if ratio == "exact"
+        else original.return_annotation,
     )
     function.__annotations__ = {p: _Real if real else int for p, real in params}
     function.__annotations__["return"] = (
