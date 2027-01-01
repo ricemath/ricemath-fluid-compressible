@@ -173,7 +173,7 @@ use crate::uncertain::{Measured, Uncertain, UncertainError};
 ///
 /// # References
 ///
-/// - Same method as `{name}`.
+/// - Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#{name}_u`.
 pub fn {name}_u<T: Float>({args}) -> Result<{out}, UncertainError> {{
     let plain_result = {{ let r = crate::{path}({plain})?; [{extract}] }};
 {propagation}}}

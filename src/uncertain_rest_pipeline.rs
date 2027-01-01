@@ -28,7 +28,7 @@ use crate::uncertain::{Measured, Uncertain, UncertainError};
 ///
 /// # References
 ///
-/// - Same method as `pipeline_inlet_pressure`.
+/// - Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#pipeline_inlet_pressure_u`.
 pub fn pipeline_inlet_pressure_u<T: Float>(
     formula: PipelineFormula,
     input: &PipelineInput<Measured<T>>,
@@ -79,7 +79,7 @@ pub fn pipeline_inlet_pressure_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as `pipeline_outlet_pressure`.
+/// - Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#pipeline_outlet_pressure_u`.
 pub fn pipeline_outlet_pressure_u<T: Float>(
     formula: PipelineFormula,
     input: &PipelineInput<Measured<T>>,
@@ -130,7 +130,7 @@ pub fn pipeline_outlet_pressure_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as `pipeline_length`.
+/// - Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#pipeline_length_u`.
 pub fn pipeline_length_u<T: Float>(
     formula: PipelineFormula,
     input: &PipelineInput<Measured<T>>,
@@ -181,7 +181,7 @@ pub fn pipeline_length_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as `pipeline_diameter`.
+/// - Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#pipeline_diameter_u`.
 pub fn pipeline_diameter_u<T: Float>(
     formula: PipelineFormula,
     input: &PipelineInput<Measured<T>>,

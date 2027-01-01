@@ -24,7 +24,7 @@ use crate::uncertain::{Measured, Uncertain, UncertainError};
 ///
 /// # References
 ///
-/// - Same method as `isentropic_t_rise_compression`.
+/// - Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#isentropic_t_rise_compression_u`.
 pub fn isentropic_t_rise_compression_u<T: Float>(
     t1: Measured<T>,
     p1: Measured<T>,
@@ -93,7 +93,7 @@ pub fn isentropic_t_rise_compression_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as `polytropic_exponent`.
+/// - Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#polytropic_exponent_u`.
 pub fn polytropic_exponent_u<T: Float>(
     k: Measured<T>,
     eta_p: Measured<T>,
@@ -141,7 +141,7 @@ pub fn polytropic_exponent_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as `polytropic_efficiency_from_exponent`.
+/// - Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#polytropic_efficiency_from_exponent_u`.
 pub fn polytropic_efficiency_from_exponent_u<T: Float>(
     k: Measured<T>,
     n: Measured<T>,
@@ -189,7 +189,7 @@ pub fn polytropic_efficiency_from_exponent_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as `isentropic_efficiency_from_polytropic`.
+/// - Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#isentropic_efficiency_from_polytropic_u`.
 pub fn isentropic_efficiency_from_polytropic_u<T: Float>(
     pressure_ratio: Measured<T>,
     k: Measured<T>,
@@ -250,7 +250,7 @@ pub fn isentropic_efficiency_from_polytropic_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as `polytropic_efficiency_from_isentropic`.
+/// - Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#polytropic_efficiency_from_isentropic_u`.
 pub fn polytropic_efficiency_from_isentropic_u<T: Float>(
     pressure_ratio: Measured<T>,
     k: Measured<T>,
@@ -311,7 +311,7 @@ pub fn polytropic_efficiency_from_isentropic_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as `compression_power`.
+/// - Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#compression_power_u`.
 pub fn compression_power_u<T: Float>(
     work_per_mol: Measured<T>,
     molar_flow: Measured<T>,
@@ -355,7 +355,7 @@ pub fn compression_power_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as `compression_power_mass`.
+/// - Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#compression_power_mass_u`.
 pub fn compression_power_mass_u<T: Float>(
     work_per_mol: Measured<T>,
     molar_mass: Measured<T>,
@@ -408,7 +408,7 @@ pub fn compression_power_mass_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as `mass_flow_parameter`.
+/// - Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#mass_flow_parameter_u`.
 pub fn mass_flow_parameter_u<T: Float>(
     mach: Measured<T>,
     k: Measured<T>,
@@ -456,7 +456,7 @@ pub fn mass_flow_parameter_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as `choked_flow_parameter`.
+/// - Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#choked_flow_parameter_u`.
 pub fn choked_flow_parameter_u<T: Float>(k: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     let plain_result = {
         let r = crate::nozzle::choked_flow_parameter(k.value())?;
@@ -497,7 +497,7 @@ pub fn choked_flow_parameter_u<T: Float>(k: Measured<T>) -> Result<Uncertain<T>,
 ///
 /// # References
 ///
-/// - Same method as `mass_flow`.
+/// - Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#mass_flow_u`.
 pub fn mass_flow_u<T: Float>(
     area: Measured<T>,
     mach: Measured<T>,
@@ -570,7 +570,7 @@ pub fn mass_flow_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as `throat_area_for_mass_flow`.
+/// - Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#throat_area_for_mass_flow_u`.
 pub fn throat_area_for_mass_flow_u<T: Float>(
     mdot: Measured<T>,
     p0: Measured<T>,
@@ -639,7 +639,7 @@ pub fn throat_area_for_mass_flow_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as `critical_pressure_ratio`.
+/// - Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#critical_pressure_ratio_u`.
 pub fn critical_pressure_ratio_u<T: Float>(k: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     let plain_result = {
         let r = crate::nozzle::critical_pressure_ratio(k.value())?;
@@ -680,7 +680,7 @@ pub fn critical_pressure_ratio_u<T: Float>(k: Measured<T>) -> Result<Uncertain<T
 ///
 /// # References
 ///
-/// - Same method as `nozzle_pressure_ratios`.
+/// - Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#nozzle_pressure_ratios_u`.
 pub fn nozzle_pressure_ratios_u<T: Float>(
     area_ratio: Measured<T>,
     k: Measured<T>,
@@ -731,7 +731,7 @@ pub fn nozzle_pressure_ratios_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as `nozzle_shock_location`.
+/// - Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#nozzle_shock_location_u`.
 pub fn nozzle_shock_location_u<T: Float>(
     area_ratio: Measured<T>,
     back_pressure_ratio: Measured<T>,
@@ -795,7 +795,7 @@ pub fn nozzle_shock_location_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as `thrust_coefficient`.
+/// - Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#thrust_coefficient_u`.
 pub fn thrust_coefficient_u<T: Float>(
     area_ratio: Measured<T>,
     ambient_pressure_ratio: Measured<T>,
@@ -856,7 +856,7 @@ pub fn thrust_coefficient_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as `characteristic_velocity`.
+/// - Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#characteristic_velocity_u`.
 pub fn characteristic_velocity_u<T: Float>(
     t0: Measured<T>,
     k: Measured<T>,
@@ -909,7 +909,7 @@ pub fn characteristic_velocity_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as `specific_impulse`.
+/// - Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#specific_impulse_u`.
 pub fn specific_impulse_u<T: Float>(
     thrust_coefficient: Measured<T>,
     characteristic_velocity: Measured<T>,
@@ -959,7 +959,7 @@ pub fn specific_impulse_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as `isothermal_choke_pressure_ratio`.
+/// - Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#isothermal_choke_pressure_ratio_u`.
 pub fn isothermal_choke_pressure_ratio_u<T: Float>(
     loss: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -1006,7 +1006,7 @@ pub fn isothermal_choke_pressure_ratio_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as `isothermal_outlet_pressure`.
+/// - Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#isothermal_outlet_pressure_u`.
 pub fn isothermal_outlet_pressure_u<T: Float>(
     p1: Measured<T>,
     mass_flux: Measured<T>,
@@ -1107,7 +1107,7 @@ pub fn isothermal_outlet_pressure_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as `isothermal_inlet_pressure`.
+/// - Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#isothermal_inlet_pressure_u`.
 pub fn isothermal_inlet_pressure_u<T: Float>(
     p2: Measured<T>,
     mass_flux: Measured<T>,
@@ -1208,7 +1208,7 @@ pub fn isothermal_inlet_pressure_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as `volumetric_flow_at_reference`.
+/// - Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#volumetric_flow_at_reference_u`.
 pub fn volumetric_flow_at_reference_u<T: Float>(
     mass_flow: Measured<T>,
     gas_constant: Measured<T>,
@@ -1285,7 +1285,7 @@ pub fn volumetric_flow_at_reference_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as `isothermal_mass_flux`.
+/// - Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#isothermal_mass_flux_u`.
 pub fn isothermal_mass_flux_u<T: Float>(
     p1: Measured<T>,
     p2: Measured<T>,
@@ -1389,7 +1389,7 @@ pub fn isothermal_mass_flux_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as `adiabatic_mass_flux`.
+/// - Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#adiabatic_mass_flux_u`.
 pub fn adiabatic_mass_flux_u<T: Float>(
     gamma: Measured<T>,
     p1: Measured<T>,
