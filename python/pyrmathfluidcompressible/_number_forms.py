@@ -11,7 +11,7 @@ from typing import Any, Protocol
 
 from . import _errors
 from ._native import Detail, load
-from ._number_specs import SPECS
+from ._number_specs import PIPELINES, SPECS
 
 
 class _Float32(Protocol):
@@ -165,7 +165,14 @@ def _make(
                     bound.arguments[key] = _checked_float(values[index])
         return plain(*bound.args, **bound.kwargs)
 
-    function.__signature__ = original
+    function.__signature__ = original.replace(
+        parameters=[
+            p.replace(annotation=_Real)
+            if index < len(params) and params[index][1]
+            else p
+            for index, p in enumerate(original.parameters.values())
+        ]
+    )
     function.__annotations__ = {p: _Real if real else int for p, real in params}
     function.__annotations__["return"] = (
         float | Fraction if ratio == "exact" else original.return_annotation
@@ -175,8 +182,38 @@ def _make(
 
 def _install(namespace: dict[str, Any], module: str) -> None:
     """Wrap existing public names; explicit f32 names and exports stay unchanged."""
+    if module == "nozzle_pipeline":
+        for name in PIPELINES:
+            namespace[name] = _pipeline_form(namespace[name])
     for name, spec in SPECS.items():
         if spec[0] == module and name in namespace:
             namespace[name] = _make(
                 name, namespace[name], namespace[name + "_f32"], spec, namespace
             )
+
+
+def _pipeline_form(plain: Any) -> Any:
+    signature = inspect.signature(plain)
+
+    @functools.wraps(plain)
+    def function(*args: Any, **kwargs: Any) -> Any:
+        bound = signature.bind(*args, **kwargs)
+        inputs = bound.arguments.get("inputs", {})
+        values = list(inputs.values())
+        if "q" in bound.arguments:
+            values.append(bound.arguments["q"])
+        if any(isinstance(value, bool) for value in values):
+            raise TypeError("bool is not a real argument")
+        if values and all(_is_float32(value) for value in values):
+            bound.arguments.setdefault("single", True)
+        elif any(isinstance(value, Fraction) for value in values):
+            raise TypeError("pipeline structures have no ratio form")
+        else:
+            for key, value in inputs.items():
+                if isinstance(value, int):
+                    inputs[key] = _checked_float(value)
+            if "q" in bound.arguments and isinstance(bound.arguments["q"], int):
+                bound.arguments["q"] = _checked_float(bound.arguments["q"])
+        return plain(*bound.args, **bound.kwargs)
+
+    return function

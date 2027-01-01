@@ -473,3 +473,5 @@ SPECS = {'adiabatic_mass_flux': ('pipe_flow',
                                   'native',
                                   'exact',
                                   'yes')}
+
+PIPELINES = ('pipeline_flow', 'pipeline_flow_all', 'pipeline_inlet_pressure', 'pipeline_outlet_pressure', 'pipeline_length', 'pipeline_diameter')

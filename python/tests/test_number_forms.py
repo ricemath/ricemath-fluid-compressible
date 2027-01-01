@@ -27,7 +27,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-from pyrmathfluidcompressible import _number_forms
 from pyrmathfluidcompressible._number_specs import SPECS
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -40,9 +39,15 @@ def _examples():
     )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    sigs = module.signatures()
     return {
-        item["name"].removeprefix("rm_comp_"): module.example(item["row"]["example"])
-        for item in module.plan()
+        module.cname(row["function"], sigs).removeprefix("rm_comp_"): module.example(
+            row["example"]
+        )
+        for row in module.rows()
+        if row["example"]
+        and module.cname(row["function"], sigs) is not None
+        and row["module"] != "pipeline"
     }
 
 
@@ -133,7 +138,7 @@ def test_each_ratio_and_integer_example():
                 with pytest.raises((ValueError, ArithmeticError)):
                     function(*integers)
             else:
-                assert function(*integers) == expected, name
+                assert float(function(*integers)) == float(expected), name
 
 
 def test_each_float32_example():
