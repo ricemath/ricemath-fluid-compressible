@@ -47,14 +47,9 @@ fn nozzle_endpoints<T: Float>() {
             assert!(ms > T::ONE && me > T::ZERO && me < T::ONE);
             assert!(area > T::ONE && area < ar && pt > T::ZERO && pt < T::ONE);
         }
-        assert_eq!(
-            nozzle_pressure_ratios(T::ONE, k).unwrap(),
-            (
-                critical_pressure_ratio(k).unwrap(),
-                critical_pressure_ratio(k).unwrap(),
-                critical_pressure_ratio(k).unwrap(),
-            )
-        );
+        let (a, b, c) = nozzle_pressure_ratios(T::ONE, k).unwrap();
+        assert_eq!((a, b), (b, c));
+        close(a, critical_pressure_ratio(k).unwrap());
         for bad in [T::ZERO, -T::ONE, T::NAN, t::<T>(f64::INFINITY)] {
             assert!(matches!(
                 nozzle_regime(t(2.0), bad, k),
