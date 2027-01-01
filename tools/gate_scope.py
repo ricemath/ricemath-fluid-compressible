@@ -70,6 +70,11 @@ NEUTRAL = (
     "README.md",
     "docs/",
 )
+DOCUMENT_OWNERS = {
+    "docs/validation-report.json": "rust",
+    "docs/c-api.md": "capi",
+    "docs/guide/numbers-with-an-uncertainty.md": "python",
+}
 REPOSITORY = (
     "Ada uncertainty coverage check:",
     "Python wheels workflow:",
@@ -80,24 +85,23 @@ PART_LOOP = re.compile(
     r"^for part in tools/gate\.d/[^\n]*; do\n.*?^done\n", re.MULTILINE | re.DOTALL
 )
 STEP = re.compile(r'^step "([^"]*)"')
-END = re.compile(
-    r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)"
-)
+END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
 
 
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name.startswith("tests/") or name == "docs/validation-report.json":
+    if name.startswith("tests/"):
         return "rust"
-    if name == "docs/c-api.md":
-        return "capi"
-    if name == "docs/guide/numbers-with-an-uncertainty.md":
-        return "python"
+    if name in DOCUMENT_OWNERS:
+        return DOCUMENT_OWNERS[name]
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
         for stem in stems:
-            own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}(?:_\w+)?\.\w+)"
+            own = (
+                rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|"
+                rf"tools/gen_{stem}(?:_\w+)?\.\w+)"
+            )
             if re.fullmatch(own, name):
                 return lang
     if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
@@ -112,6 +116,8 @@ def owner(name: str) -> str | None:
                 for stem in stems
             )
         }
+        if "xll" in owned:
+            owned.discard("excel")
         return owned.pop() if len(owned) == 1 else None
     if name.startswith(NEUTRAL):
         return ""
@@ -141,14 +147,10 @@ def language(title: str) -> str | None:
         return "capi"
     if title.startswith("JavaScript lint"):
         return "wasm"
-    if title.startswith(
-        ("Installed Python", "Assistant descriptions:", "guide numbers-with")
-    ):
+    if title.startswith(("Installed Python", "Assistant descriptions:", "guide numbers-with")):
         return "python"
     found = [
-        k
-        for k, (words, _, _) in LANGUAGES.items()
-        if re.match(rf"(?:{words})(?![\w+#])", title)
+        k for k, (words, _, _) in LANGUAGES.items() if re.match(rf"(?:{words})(?![\w+#])", title)
     ]
     listed = re.match(r"[^:(]*(,| and )[^:(]*:", title) and not title.startswith(
         "MATLAB and Octave"
@@ -194,9 +196,7 @@ def split_setup(title: str, body: str) -> list[tuple[str, str]]:
     """Return the step and, as a part with no title, the lines at its end that only set names."""
     lines = body.splitlines(keepends=True)
     at = len(lines)
-    while (
-        at > 1 and is_setup(lines[at - 1]) and not lines[at - 2].rstrip().endswith("\\")
-    ):
+    while at > 1 and is_setup(lines[at - 1]) and not lines[at - 2].rstrip().endswith("\\"):
         at -= 1
     step, setup = "".join(lines[:at]), "".join(lines[at:])
     if title and setup.strip() and valid(step) and valid(setup):
@@ -207,9 +207,7 @@ def split_setup(title: str, body: str) -> list[tuple[str, str]]:
 def names(body: str) -> set[str]:
     """Return the variables and functions that the lines set."""
     variables = re.findall(r"^\s*(?:export\s+)?([A-Za-z_]\w*)\+?=", body, re.MULTILINE)
-    functions = re.findall(
-        r"^\s*(?:function\s+)?([A-Za-z_]\w*)\s*\(\)", body, re.MULTILINE
-    )
+    functions = re.findall(r"^\s*(?:function\s+)?([A-Za-z_]\w*)\s*\(\)", body, re.MULTILINE)
     return {*variables, *functions}
 
 
@@ -252,9 +250,7 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
     }
     # Restore shared setup, never an unrelated language's tests. NEEDS lists test dependencies.
     for i in reversed(range(len(parts))):
-        later = "".join(
-            body for k, (_, body) in enumerate(parts) if k > i and k not in out
-        )
+        later = "".join(body for k, (_, body) in enumerate(parts) if k > i and k not in out)
         title, body = parts[i]
         if i in out and not title and any(uses(later, name) for name in names(body)):
             out.remove(i)
@@ -308,16 +304,10 @@ def selection_tests(text: str) -> list[str]:
             errors.append(f"{files}: unexpected whole gate")
             continue
         short, left_out = shorten(text, langs)
-        selected = {
-            match[1] for line in short.splitlines() if (match := STEP.match(line))
-        }
-        unexpected = {
-            title for title in selected if language(title) not in {None, *langs}
-        }
+        selected = {match[1] for line in short.splitlines() if (match := STEP.match(line))}
+        unexpected = {title for title in selected if language(title) not in {None, *langs}}
         if unexpected or not repository <= selected:
-            errors.append(
-                f"{files}: unrelated steps {unexpected} or missing repository checks"
-            )
+            errors.append(f"{files}: unrelated steps {unexpected} or missing repository checks")
         if not valid(short) or not left_out:
             errors.append(f"{files}: invalid or unshortened gate")
         if "for part in tools/gate.d/" in short:
@@ -347,6 +337,17 @@ def self_test() -> int:
             (["tools/gate.d/50-common.sh"], None),
             (["tools/language_gaps/php.txt"], {"php"}),
             (["tools/lint/php.toml"], {"php"}),
+            (["tools/language_gaps/php/functions.txt"], {"php"}),
+            (["tools/gate.d/50-excel-xll.sh"], {"xll", "excel", "wasm"}),
+            (["tools/gate.d/50-php-java.sh"], None),
+            (["tools/gate.d/64-language-gate-tools.sh"], None),
+            (["tools/language_gaps.txt"], None),
+            (["tools/lint/clang-tidy.yaml"], None),
+            (["tools/lint/cargo.toml"], None),
+            (["tools/gen_php_page.py"], {"php"}),
+            (["php/a.php", "unknown/file"], None),
+            (["php/a.php", "capi/include/api.h"], None),
+            (["docs/php.md"], {"php"}),
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
@@ -378,11 +379,7 @@ def main() -> int:
     if not left_out or not valid(short):
         return WHOLE
     Path(sys.argv[1]).write_text(short)
-    print(
-        "\n".join(
-            f"STEP {re.sub(r'[^A-Za-z0-9]+', '-', t)[:70]} skipped 0" for t in left_out
-        )
-    )
+    print("\n".join(f"STEP {re.sub(r'[^A-Za-z0-9]+', '-', t)[:70]} skipped 0" for t in left_out))
     return 0
 
 
