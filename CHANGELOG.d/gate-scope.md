@@ -1,0 +1,1 @@
+- Review gates select language steps and their prerequisites for language-owned tools and pages, keep Rust checks for tests-only changes, and retain repository checks for text changes. Unknown files and core changes still use the full gate.
