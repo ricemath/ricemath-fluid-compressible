@@ -30,7 +30,8 @@ ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
 WORK_KINDS = {"paper", "book", "standard", "report", "dataset", "web", "code"}
 RANK = {"none": 0, "via": 1, "direct": 2}
 REF_HEAD = "/// # References"
-SKIP_FILES = ("src/simd/",)
+# src/generated/ holds the forms that a tool writes; each form has the citation of its plain function.
+SKIP_FILES = ("src/simd/", "src/generated/")
 NOT_COMPARED = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 
 
