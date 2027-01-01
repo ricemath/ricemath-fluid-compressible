@@ -117,7 +117,7 @@ def owner(name: str) -> str | None:
         if "xll" in owned:
             owned.discard("excel")
         return owned.pop() if len(owned) == 1 else None
-    if name.startswith(NEUTRAL):
+    if any(name.startswith(path) if path.endswith("/") else name == path for path in NEUTRAL):
         return ""
     return None
 
@@ -350,6 +350,8 @@ def self_test() -> int:
             (["src/lib.rs"], None),
             (["capi/src/lib.rs"], None),
             (["unknown/file"], None),
+            (["README.md.backup"], None),
+            (["AGENTS.md.backup"], None),
             (["README.md", "AGENTS.md", "docs/new-page.md"], set()),
             (["php/a.php", "docs/new-page.md"], {"php"}),
             (["tools/gate.d/50-php.sh"], {"php"}),
