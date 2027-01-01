@@ -103,3 +103,8 @@ pub fn shock_polar_pressure<T: Float>(gamma: T, mach: T, beta: T) -> Result<(T, 
     let p = normal_shock_pressure_ratio(gamma, (mach * beta.sin()).max(T::ONE))?;
     Ok((theta, p))
 }
+
+#[rustfmt::skip]
+#[path = "generated/shock_polar.rs"]
+mod forms;
+pub use forms::*;

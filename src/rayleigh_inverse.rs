@@ -426,6 +426,11 @@ fn total_pressure_at<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     }
 }
 
+#[rustfmt::skip]
+#[path = "generated/rayleigh_inverse.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{

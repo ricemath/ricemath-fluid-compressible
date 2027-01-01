@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+vibrational_gamma	yes	native	yes	rounded	yes		1.4_f64, 3055.0, 1500.0	
+vibrational_isentropic_mach	yes	native	yes	rounded	yes		1.4_f64, 3055.0, 1000.0, 300.0	
+vibrational_isentropic_pressure_ratio	yes	native	yes	rounded	yes		1.4_f64, 3055.0, 500.0, 500.0	
+vibrational_normal_shock	yes	native	yes	rounded	yes		1.4_f64, 3055.0, 5.0, 300.0	

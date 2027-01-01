@@ -528,3 +528,8 @@ ratio_inverse_forms!(
     inverse_propagate,
     "0.5"
 );
+
+#[rustfmt::skip]
+#[path = "generated/fanno_inverse.rs"]
+mod forms;
+pub use forms::*;

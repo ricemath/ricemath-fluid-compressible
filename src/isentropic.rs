@@ -363,6 +363,11 @@ two_input_forms!(
     "The area ratio has slope 0 at Mach 1 and no other seam."
 );
 
+#[rustfmt::skip]
+#[path = "generated/isentropic.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{

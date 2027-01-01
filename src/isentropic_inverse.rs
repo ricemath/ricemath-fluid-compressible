@@ -377,3 +377,8 @@ ratio_inverse_forms!(
     pressure_inverse_propagate,
     "1.8"
 );
+
+#[rustfmt::skip]
+#[path = "generated/isentropic_inverse.rs"]
+mod forms;
+pub use forms::*;

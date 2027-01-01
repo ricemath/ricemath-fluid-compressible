@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+fanno_mach_from_friction_parameter	yes	native	yes	rounded	yes		1.4_f64, 0.0, Regime::Subsonic	
+fanno_mach_from_total_pressure_ratio	yes	native	yes	rounded	yes		1.4_f64, 1.6875, Regime::Supersonic	
+fanno_mach_from_temperature_ratio	yes	native	yes	rounded	yes		1.4_f64, 2.0 / 3.0	
+fanno_mach_from_pressure_ratio	yes	native	yes	rounded	yes		3.0_f64, 1.0	
