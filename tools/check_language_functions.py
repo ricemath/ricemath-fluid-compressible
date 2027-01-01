@@ -146,7 +146,7 @@ def check(lost: set[tuple[str, str]], rows: list[Row], gaps: set[tuple[str, str]
     def waits(x: str, n: str) -> bool:
         base = form.sub("", n)
         plain_waits = (x, base) in gaps or any(x == r[0] and fnmatch(base, r[1]) for r in rows)
-        return bool(form.search(n)) and plain_waits
+        return x != "wasm" and bool(form.search(n)) and plain_waits
 
     lost = {(x, n) for x, n in lost if not waits(x, n)}
     excused = {(x, n) for x, n in lost if any(x == r[0] and fnmatch(n, r[1]) for r in rows)}
