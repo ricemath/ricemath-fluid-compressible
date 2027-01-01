@@ -101,7 +101,7 @@ def generated_names(root: Path) -> frozenset[str]:
     """Return the names that src/generated/ declares; a tool writes their documentation."""
     found = set()
     for path in (root / "src/generated").glob("*.rs"):
-        found.update(re.findall(r"^pub fn (\w+)", path.read_text(), re.M))
+        found.update(re.findall(r"^pub fn (\w+)", path.read_text(), re.MULTILINE))
     return frozenset(found)
 
 
