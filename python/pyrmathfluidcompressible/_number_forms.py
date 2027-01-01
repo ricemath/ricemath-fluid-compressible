@@ -115,7 +115,16 @@ def _ratio_call(
             converted.append(_pair(arg))
     out = (output * 6)()
     detail = Detail()
-    _errors.check(native(*converted, out, ctypes.byref(detail)), detail)
+    try:
+        _errors.check(native(*converted, out, ctypes.byref(detail)), detail)
+    except _errors.FluidCompressibleError as error:
+        package = sys.modules[__package__]
+        public_class = getattr(package, type(error).__name__)
+        if public_class is type(error):
+            raise
+        public_error = public_class(str(error))
+        public_error.__dict__.update(error.__dict__)
+        raise public_error from None
     if exact:
         return Fraction(out[0].num, out[0].den)
     return _decode(name, out, namespace)
@@ -206,7 +215,9 @@ def _pipeline_form(plain: Any) -> Any:
             raise TypeError("bool is not a real argument")
         if values and all(_is_float32(value) for value in values):
             bound.arguments.setdefault("single", True)
-        elif any(isinstance(value, Fraction) for value in values):
+        elif any(isinstance(value, Fraction) for value in values) or (
+            values and all(isinstance(value, int) for value in values)
+        ):
             raise TypeError("pipeline structures have no ratio form")
         else:
             for key, value in inputs.items():

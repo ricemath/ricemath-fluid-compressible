@@ -223,3 +223,55 @@ def test_unavailable_ratio_forms():
             args = [Fraction(2) if real else 0 for _, real in params]
             with pytest.raises(TypeError, match="no ratio"):
                 getattr(_owner(group), name)(*args)
+
+
+def test_pipeline_float32_and_unsupported_structure_forms():
+    """Given pipeline fields, when all use f32, then the existing structure binding selects f32."""
+    import numpy as np
+
+    inputs = dict(sg=0.6, t_avg=288.7, length=10000.0, diameter=0.5, p1=6e6, p2=5e6)
+    single = {name: np.float32(value) for name, value in inputs.items()}
+    assert nozzle.pipeline_flow("weymouth", **single) == nozzle.pipeline_flow(
+        "weymouth", single=True, **single
+    )
+    assert nozzle.pipeline_flow_all(**single) == nozzle.pipeline_flow_all(
+        single=True, **single
+    )
+    q = np.float32(nozzle.pipeline_flow("weymouth", **single))
+    for name in (
+        "pipeline_inlet_pressure",
+        "pipeline_outlet_pressure",
+        "pipeline_length",
+        "pipeline_diameter",
+    ):
+        function = getattr(nozzle, name)
+        assert function("weymouth", q, **single) == function(
+            "weymouth", q, single=True, **single
+        )
+    with pytest.raises(TypeError, match="no ratio"):
+        nozzle.pipeline_flow(
+            "weymouth", **{name: Fraction(value) for name, value in inputs.items()}
+        )
+    with pytest.raises(ValueError, match="exactly"):
+        nozzle.pipeline_flow("weymouth", **(inputs | {"length": 2**53 + 1}))
+
+
+def test_ratio_errors_use_public_error_classes():
+    """Given a domain error in a ratio call, when caught, then it uses the package error API."""
+    import pyrmathfluidcompressible as package
+
+    with pytest.raises(package.InvalidInputError) as caught:
+        package.isentropic_temperature_ratio(Fraction(1), Fraction(2))
+    assert caught.value.name == "gamma"
+    assert caught.value.position == 0
+    assert caught.value.reason
+
+
+def test_float32_input_overflow():
+    """Given a value above f32 range, when selected through numpy, then the core refuses it."""
+    import numpy as np
+
+    with np.errstate(over="ignore"):
+        above = np.float32(1e40)
+    with pytest.raises((ValueError, ArithmeticError)):
+        isentropic_temperature_ratio(np.float32(1.4), above)
