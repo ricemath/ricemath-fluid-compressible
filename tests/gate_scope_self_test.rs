@@ -48,6 +48,6 @@ fn no_review_base_keeps_the_whole_gate() {
         return;
     };
     assert_eq!(out.status.code(), Some(3));
-    assert!(out.stdout.is_empty());
-    assert!(out.stderr.is_empty());
+    assert_eq!(out.stdout.as_slice(), b"");
+    assert_eq!(out.stderr.as_slice(), b"");
 }

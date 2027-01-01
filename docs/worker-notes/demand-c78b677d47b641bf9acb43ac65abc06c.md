@@ -7,3 +7,4 @@ Implemented ownership and step filtering, including gate-part expansion with sub
 Found false dependency retention from shared folder names and heredoc variables; replaced test-step restoration with explicit NEEDS and kept setup restoration. Added Python's actual wasm fixture dependency.
 Selection checks now cover every language, Rust-only tests, neutral docs, ambiguous/unknown tools, NEEDS, and gate parts. Added shell execution of a small setup-isolation case and a Rust test for unchanged no-review fallback.
 Focused Rust runner passed both tests in 2.20 seconds. Standalone self-test also passed; finishing lint, formatting, and a final diff check. No merge gate was run or changed.
+Final checks found two style issues in new test assertions and a Python loop lint; corrected them without lint exceptions. Added ownership coverage for every language's folder, page, generator, gate part, gaps file, and lint file.

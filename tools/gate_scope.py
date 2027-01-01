@@ -317,6 +317,24 @@ def selection_tests(text: str) -> list[str]:
     return errors
 
 
+def ownership_tests() -> list[str]:
+    """Given a language file or tool, classify it without matching a partial language name."""
+    errors = []
+    for lang, (_, folders, stems) in LANGUAGES.items():
+        stem = stems[0]
+        files = (
+            folders[0] + "module",
+            f"docs/{stem}.md",
+            f"tools/{stem}/check.py",
+            f"tools/gen_{stem}.py",
+            f"tools/gate.d/50-{stem}.sh",
+            f"tools/language_gaps/{stem}.txt",
+            f"tools/lint/{stem}.toml",
+        )
+        errors.extend(f"{name}: expected owner {lang}" for name in files if owner(name) != lang)
+    return errors
+
+
 def setup_tests() -> list[str]:
     """When foreign tests are removed, shared setup stays and assignment commands leave."""
     text = """#!/usr/bin/env bash
@@ -377,6 +395,7 @@ def self_test() -> int:
     ]
     errors += selection_tests(text)
     errors += setup_tests()
+    errors += ownership_tests()
     for lang in LANGUAGES:
         langs = kept([LANGUAGES[lang][1][0] + "test"])
         short, left_out = shorten(text, langs or set())
