@@ -58,7 +58,9 @@
 //! formula for the user. Oliphant has no `Z` and `mu`; the inputs a formula does not use are
 //! not checked, but a `z_avg` is still checked for Oliphant.
 
-pub use crate::uncertain_rest_pipeline::{pipeline_inlet_pressure_u, pipeline_outlet_pressure_u, pipeline_length_u, pipeline_diameter_u};
+pub use crate::uncertain_rest_pipeline::{
+    pipeline_diameter_u, pipeline_inlet_pressure_u, pipeline_length_u, pipeline_outlet_pressure_u,
+};
 
 use crate::error::{Error, check_positive, value};
 use crate::float::Float;

@@ -637,11 +637,15 @@ pub fn nozzle_pressure_ratios_u<T: Float>(
         &[area_ratio.value().to_f64(), k.value().to_f64()],
         &[area_ratio.std_dev().to_f64(), k.std_dev().to_f64()],
     )?;
-    Ok(core::array::from_fn(|i| Uncertain {
-        value: plain_result[i],
-        std_dev: T::from_f64(spread[i]),
+    let mut out = plain_result.map(|value| Uncertain {
+        value,
+        std_dev: T::ZERO,
         warning,
-    }))
+    });
+    for (o, d) in out.iter_mut().zip(spread) {
+        o.std_dev = T::from_f64(d);
+    }
+    Ok(out)
 }
 
 /// [`nozzle_shock_location`](crate::nozzle::nozzle_shock_location) for independent measured inputs.
@@ -691,11 +695,15 @@ pub fn nozzle_shock_location_u<T: Float>(
             k.std_dev().to_f64(),
         ],
     )?;
-    Ok(core::array::from_fn(|i| Uncertain {
-        value: plain_result[i],
-        std_dev: T::from_f64(spread[i]),
+    let mut out = plain_result.map(|value| Uncertain {
+        value,
+        std_dev: T::ZERO,
         warning,
-    }))
+    });
+    for (o, d) in out.iter_mut().zip(spread) {
+        o.std_dev = T::from_f64(d);
+    }
+    Ok(out)
 }
 
 /// [`thrust_coefficient`](crate::nozzle::thrust_coefficient) for independent measured inputs.
@@ -1243,11 +1251,15 @@ pub fn isothermal_mass_flux_u<T: Float>(
             diameter.std_dev().to_f64(),
         ],
     )?;
-    Ok(core::array::from_fn(|i| Uncertain {
-        value: plain_result[i],
-        std_dev: T::from_f64(spread[i]),
+    let mut out = plain_result.map(|value| Uncertain {
+        value,
+        std_dev: T::ZERO,
         warning,
-    }))
+    });
+    for (o, d) in out.iter_mut().zip(spread) {
+        o.std_dev = T::from_f64(d);
+    }
+    Ok(out)
 }
 
 /// [`adiabatic_mass_flux`](crate::pipe_flow::adiabatic_mass_flux) for independent measured inputs.
@@ -1323,9 +1335,13 @@ pub fn adiabatic_mass_flux_u<T: Float>(
             loss.std_dev().to_f64(),
         ],
     )?;
-    Ok(core::array::from_fn(|i| Uncertain {
-        value: plain_result[i],
-        std_dev: T::from_f64(spread[i]),
+    let mut out = plain_result.map(|value| Uncertain {
+        value,
+        std_dev: T::ZERO,
         warning,
-    }))
+    });
+    for (o, d) in out.iter_mut().zip(spread) {
+        o.std_dev = T::from_f64(d);
+    }
+    Ok(out)
 }

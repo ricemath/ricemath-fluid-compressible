@@ -15,7 +15,11 @@
 //! derivative has a jump. A `_u` form with a back-pressure input is not given: the back
 //! pressure is exact in [`discharge_mass_flow_u`].
 
-pub use crate::uncertain_rest::{mass_flow_parameter_u, choked_flow_parameter_u, mass_flow_u, throat_area_for_mass_flow_u, critical_pressure_ratio_u, nozzle_pressure_ratios_u, nozzle_shock_location_u, thrust_coefficient_u, characteristic_velocity_u, specific_impulse_u};
+pub use crate::uncertain_rest::{
+    characteristic_velocity_u, choked_flow_parameter_u, critical_pressure_ratio_u,
+    mass_flow_parameter_u, mass_flow_u, nozzle_pressure_ratios_u, nozzle_shock_location_u,
+    specific_impulse_u, throat_area_for_mass_flow_u, thrust_coefficient_u,
+};
 
 use crate::error::{Error, check_gamma, check_positive, value};
 use crate::float::Float;

@@ -40,7 +40,11 @@
 //! `_u` forms of the outlet temperature, the polytropic functions and the power (the same first-order
 //! rule applies; later tasks add them), real-gas `k(T)`, and multi-stage compression.
 
-pub use crate::uncertain_rest::{isentropic_t_rise_compression_u, polytropic_exponent_u, polytropic_efficiency_from_exponent_u, isentropic_efficiency_from_polytropic_u, polytropic_efficiency_from_isentropic_u, compression_power_u, compression_power_mass_u};
+pub use crate::uncertain_rest::{
+    compression_power_mass_u, compression_power_u, isentropic_efficiency_from_polytropic_u,
+    isentropic_t_rise_compression_u, polytropic_efficiency_from_exponent_u,
+    polytropic_efficiency_from_isentropic_u, polytropic_exponent_u,
+};
 
 use crate::error::{Error, check_positive, value};
 use crate::float::Float;

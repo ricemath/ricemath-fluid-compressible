@@ -34,18 +34,102 @@ pub fn pipeline_inlet_pressure_u<T: Float>(
     input: &PipelineInput<Measured<T>>,
     q: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let plain = PipelineInput { sg: input.sg.value(), t_avg: input.t_avg.value(), length: input.length.value(), diameter: input.diameter.value(), p1: input.p1.value(), p2: input.p2.value(), z_avg: input.z_avg.value(), efficiency: input.efficiency.value(), viscosity: input.viscosity.value(), t_std: input.t_std.value(), p_std: input.p_std.value() };
+    let plain = PipelineInput {
+        sg: input.sg.value(),
+        t_avg: input.t_avg.value(),
+        length: input.length.value(),
+        diameter: input.diameter.value(),
+        p1: input.p1.value(),
+        p2: input.p2.value(),
+        z_avg: input.z_avg.value(),
+        efficiency: input.efficiency.value(),
+        viscosity: input.viscosity.value(),
+        t_std: input.t_std.value(),
+        p_std: input.p_std.value(),
+    };
     let plain_result = crate::pipeline::pipeline_inlet_pressure(formula, &plain, q.value())?;
-    let x = [input.sg.value().to_f64(), input.t_avg.value().to_f64(), input.length.value().to_f64(), input.diameter.value().to_f64(), input.p1.value().to_f64(), input.p2.value().to_f64(), input.z_avg.value().to_f64(), input.efficiency.value().to_f64(), input.viscosity.value().to_f64(), input.t_std.value().to_f64(), input.p_std.value().to_f64(), q.value().to_f64()];
-    let u = [input.sg.std_dev().to_f64(), input.t_avg.std_dev().to_f64(), input.length.std_dev().to_f64(), input.diameter.std_dev().to_f64(), input.p1.std_dev().to_f64(), input.p2.std_dev().to_f64(), input.z_avg.std_dev().to_f64(), input.efficiency.std_dev().to_f64(), input.viscosity.std_dev().to_f64(), input.t_std.std_dev().to_f64(), input.p_std.std_dev().to_f64(), q.std_dev().to_f64()];
+    let x = [
+        input.sg.value().to_f64(),
+        input.t_avg.value().to_f64(),
+        input.length.value().to_f64(),
+        input.diameter.value().to_f64(),
+        input.p1.value().to_f64(),
+        input.p2.value().to_f64(),
+        input.z_avg.value().to_f64(),
+        input.efficiency.value().to_f64(),
+        input.viscosity.value().to_f64(),
+        input.t_std.value().to_f64(),
+        input.p_std.value().to_f64(),
+        q.value().to_f64(),
+    ];
+    let u = [
+        input.sg.std_dev().to_f64(),
+        input.t_avg.std_dev().to_f64(),
+        input.length.std_dev().to_f64(),
+        input.diameter.std_dev().to_f64(),
+        input.p1.std_dev().to_f64(),
+        input.p2.std_dev().to_f64(),
+        input.z_avg.std_dev().to_f64(),
+        input.efficiency.std_dev().to_f64(),
+        input.viscosity.std_dev().to_f64(),
+        input.t_std.std_dev().to_f64(),
+        input.p_std.std_dev().to_f64(),
+        q.std_dev().to_f64(),
+    ];
     let ([d], warning) = std_devs(
-        |[sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std, q]: &[f64; 12]| {
-            let plain = PipelineInput { sg: *sg, t_avg: *t_avg, length: *length, diameter: *diameter, p1: *p1, p2: *p2, z_avg: *z_avg, efficiency: *efficiency, viscosity: *viscosity, t_std: *t_std, p_std: *p_std };
-            crate::pipeline::pipeline_inlet_pressure(formula, &plain, *q).ok().map(|r| [r])
+        |[
+            sg,
+            t_avg,
+            length,
+            diameter,
+            p1,
+            p2,
+            z_avg,
+            efficiency,
+            viscosity,
+            t_std,
+            p_std,
+            q,
+        ]: &[f64; 12]| {
+            let plain = PipelineInput {
+                sg: *sg,
+                t_avg: *t_avg,
+                length: *length,
+                diameter: *diameter,
+                p1: *p1,
+                p2: *p2,
+                z_avg: *z_avg,
+                efficiency: *efficiency,
+                viscosity: *viscosity,
+                t_std: *t_std,
+                p_std: *p_std,
+            };
+            crate::pipeline::pipeline_inlet_pressure(formula, &plain, *q)
+                .ok()
+                .map(|r| [r])
         },
-        &["sg", "t_avg", "length", "diameter", "p1", "p2", "z_avg", "efficiency", "viscosity", "t_std", "p_std", "q"], &x, &u,
+        &[
+            "sg",
+            "t_avg",
+            "length",
+            "diameter",
+            "p1",
+            "p2",
+            "z_avg",
+            "efficiency",
+            "viscosity",
+            "t_std",
+            "p_std",
+            "q",
+        ],
+        &x,
+        &u,
     )?;
-    Ok(Uncertain { value: plain_result, std_dev: T::from_f64(d), warning })
+    Ok(Uncertain {
+        value: plain_result,
+        std_dev: T::from_f64(d),
+        warning,
+    })
 }
 
 /// [`pipeline_outlet_pressure`](crate::pipeline::pipeline_outlet_pressure) for independent measured fields and flow.
@@ -78,18 +162,102 @@ pub fn pipeline_outlet_pressure_u<T: Float>(
     input: &PipelineInput<Measured<T>>,
     q: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let plain = PipelineInput { sg: input.sg.value(), t_avg: input.t_avg.value(), length: input.length.value(), diameter: input.diameter.value(), p1: input.p1.value(), p2: input.p2.value(), z_avg: input.z_avg.value(), efficiency: input.efficiency.value(), viscosity: input.viscosity.value(), t_std: input.t_std.value(), p_std: input.p_std.value() };
+    let plain = PipelineInput {
+        sg: input.sg.value(),
+        t_avg: input.t_avg.value(),
+        length: input.length.value(),
+        diameter: input.diameter.value(),
+        p1: input.p1.value(),
+        p2: input.p2.value(),
+        z_avg: input.z_avg.value(),
+        efficiency: input.efficiency.value(),
+        viscosity: input.viscosity.value(),
+        t_std: input.t_std.value(),
+        p_std: input.p_std.value(),
+    };
     let plain_result = crate::pipeline::pipeline_outlet_pressure(formula, &plain, q.value())?;
-    let x = [input.sg.value().to_f64(), input.t_avg.value().to_f64(), input.length.value().to_f64(), input.diameter.value().to_f64(), input.p1.value().to_f64(), input.p2.value().to_f64(), input.z_avg.value().to_f64(), input.efficiency.value().to_f64(), input.viscosity.value().to_f64(), input.t_std.value().to_f64(), input.p_std.value().to_f64(), q.value().to_f64()];
-    let u = [input.sg.std_dev().to_f64(), input.t_avg.std_dev().to_f64(), input.length.std_dev().to_f64(), input.diameter.std_dev().to_f64(), input.p1.std_dev().to_f64(), input.p2.std_dev().to_f64(), input.z_avg.std_dev().to_f64(), input.efficiency.std_dev().to_f64(), input.viscosity.std_dev().to_f64(), input.t_std.std_dev().to_f64(), input.p_std.std_dev().to_f64(), q.std_dev().to_f64()];
+    let x = [
+        input.sg.value().to_f64(),
+        input.t_avg.value().to_f64(),
+        input.length.value().to_f64(),
+        input.diameter.value().to_f64(),
+        input.p1.value().to_f64(),
+        input.p2.value().to_f64(),
+        input.z_avg.value().to_f64(),
+        input.efficiency.value().to_f64(),
+        input.viscosity.value().to_f64(),
+        input.t_std.value().to_f64(),
+        input.p_std.value().to_f64(),
+        q.value().to_f64(),
+    ];
+    let u = [
+        input.sg.std_dev().to_f64(),
+        input.t_avg.std_dev().to_f64(),
+        input.length.std_dev().to_f64(),
+        input.diameter.std_dev().to_f64(),
+        input.p1.std_dev().to_f64(),
+        input.p2.std_dev().to_f64(),
+        input.z_avg.std_dev().to_f64(),
+        input.efficiency.std_dev().to_f64(),
+        input.viscosity.std_dev().to_f64(),
+        input.t_std.std_dev().to_f64(),
+        input.p_std.std_dev().to_f64(),
+        q.std_dev().to_f64(),
+    ];
     let ([d], warning) = std_devs(
-        |[sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std, q]: &[f64; 12]| {
-            let plain = PipelineInput { sg: *sg, t_avg: *t_avg, length: *length, diameter: *diameter, p1: *p1, p2: *p2, z_avg: *z_avg, efficiency: *efficiency, viscosity: *viscosity, t_std: *t_std, p_std: *p_std };
-            crate::pipeline::pipeline_outlet_pressure(formula, &plain, *q).ok().map(|r| [r])
+        |[
+            sg,
+            t_avg,
+            length,
+            diameter,
+            p1,
+            p2,
+            z_avg,
+            efficiency,
+            viscosity,
+            t_std,
+            p_std,
+            q,
+        ]: &[f64; 12]| {
+            let plain = PipelineInput {
+                sg: *sg,
+                t_avg: *t_avg,
+                length: *length,
+                diameter: *diameter,
+                p1: *p1,
+                p2: *p2,
+                z_avg: *z_avg,
+                efficiency: *efficiency,
+                viscosity: *viscosity,
+                t_std: *t_std,
+                p_std: *p_std,
+            };
+            crate::pipeline::pipeline_outlet_pressure(formula, &plain, *q)
+                .ok()
+                .map(|r| [r])
         },
-        &["sg", "t_avg", "length", "diameter", "p1", "p2", "z_avg", "efficiency", "viscosity", "t_std", "p_std", "q"], &x, &u,
+        &[
+            "sg",
+            "t_avg",
+            "length",
+            "diameter",
+            "p1",
+            "p2",
+            "z_avg",
+            "efficiency",
+            "viscosity",
+            "t_std",
+            "p_std",
+            "q",
+        ],
+        &x,
+        &u,
     )?;
-    Ok(Uncertain { value: plain_result, std_dev: T::from_f64(d), warning })
+    Ok(Uncertain {
+        value: plain_result,
+        std_dev: T::from_f64(d),
+        warning,
+    })
 }
 
 /// [`pipeline_length`](crate::pipeline::pipeline_length) for independent measured fields and flow.
@@ -122,18 +290,102 @@ pub fn pipeline_length_u<T: Float>(
     input: &PipelineInput<Measured<T>>,
     q: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let plain = PipelineInput { sg: input.sg.value(), t_avg: input.t_avg.value(), length: input.length.value(), diameter: input.diameter.value(), p1: input.p1.value(), p2: input.p2.value(), z_avg: input.z_avg.value(), efficiency: input.efficiency.value(), viscosity: input.viscosity.value(), t_std: input.t_std.value(), p_std: input.p_std.value() };
+    let plain = PipelineInput {
+        sg: input.sg.value(),
+        t_avg: input.t_avg.value(),
+        length: input.length.value(),
+        diameter: input.diameter.value(),
+        p1: input.p1.value(),
+        p2: input.p2.value(),
+        z_avg: input.z_avg.value(),
+        efficiency: input.efficiency.value(),
+        viscosity: input.viscosity.value(),
+        t_std: input.t_std.value(),
+        p_std: input.p_std.value(),
+    };
     let plain_result = crate::pipeline::pipeline_length(formula, &plain, q.value())?;
-    let x = [input.sg.value().to_f64(), input.t_avg.value().to_f64(), input.length.value().to_f64(), input.diameter.value().to_f64(), input.p1.value().to_f64(), input.p2.value().to_f64(), input.z_avg.value().to_f64(), input.efficiency.value().to_f64(), input.viscosity.value().to_f64(), input.t_std.value().to_f64(), input.p_std.value().to_f64(), q.value().to_f64()];
-    let u = [input.sg.std_dev().to_f64(), input.t_avg.std_dev().to_f64(), input.length.std_dev().to_f64(), input.diameter.std_dev().to_f64(), input.p1.std_dev().to_f64(), input.p2.std_dev().to_f64(), input.z_avg.std_dev().to_f64(), input.efficiency.std_dev().to_f64(), input.viscosity.std_dev().to_f64(), input.t_std.std_dev().to_f64(), input.p_std.std_dev().to_f64(), q.std_dev().to_f64()];
+    let x = [
+        input.sg.value().to_f64(),
+        input.t_avg.value().to_f64(),
+        input.length.value().to_f64(),
+        input.diameter.value().to_f64(),
+        input.p1.value().to_f64(),
+        input.p2.value().to_f64(),
+        input.z_avg.value().to_f64(),
+        input.efficiency.value().to_f64(),
+        input.viscosity.value().to_f64(),
+        input.t_std.value().to_f64(),
+        input.p_std.value().to_f64(),
+        q.value().to_f64(),
+    ];
+    let u = [
+        input.sg.std_dev().to_f64(),
+        input.t_avg.std_dev().to_f64(),
+        input.length.std_dev().to_f64(),
+        input.diameter.std_dev().to_f64(),
+        input.p1.std_dev().to_f64(),
+        input.p2.std_dev().to_f64(),
+        input.z_avg.std_dev().to_f64(),
+        input.efficiency.std_dev().to_f64(),
+        input.viscosity.std_dev().to_f64(),
+        input.t_std.std_dev().to_f64(),
+        input.p_std.std_dev().to_f64(),
+        q.std_dev().to_f64(),
+    ];
     let ([d], warning) = std_devs(
-        |[sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std, q]: &[f64; 12]| {
-            let plain = PipelineInput { sg: *sg, t_avg: *t_avg, length: *length, diameter: *diameter, p1: *p1, p2: *p2, z_avg: *z_avg, efficiency: *efficiency, viscosity: *viscosity, t_std: *t_std, p_std: *p_std };
-            crate::pipeline::pipeline_length(formula, &plain, *q).ok().map(|r| [r])
+        |[
+            sg,
+            t_avg,
+            length,
+            diameter,
+            p1,
+            p2,
+            z_avg,
+            efficiency,
+            viscosity,
+            t_std,
+            p_std,
+            q,
+        ]: &[f64; 12]| {
+            let plain = PipelineInput {
+                sg: *sg,
+                t_avg: *t_avg,
+                length: *length,
+                diameter: *diameter,
+                p1: *p1,
+                p2: *p2,
+                z_avg: *z_avg,
+                efficiency: *efficiency,
+                viscosity: *viscosity,
+                t_std: *t_std,
+                p_std: *p_std,
+            };
+            crate::pipeline::pipeline_length(formula, &plain, *q)
+                .ok()
+                .map(|r| [r])
         },
-        &["sg", "t_avg", "length", "diameter", "p1", "p2", "z_avg", "efficiency", "viscosity", "t_std", "p_std", "q"], &x, &u,
+        &[
+            "sg",
+            "t_avg",
+            "length",
+            "diameter",
+            "p1",
+            "p2",
+            "z_avg",
+            "efficiency",
+            "viscosity",
+            "t_std",
+            "p_std",
+            "q",
+        ],
+        &x,
+        &u,
     )?;
-    Ok(Uncertain { value: plain_result, std_dev: T::from_f64(d), warning })
+    Ok(Uncertain {
+        value: plain_result,
+        std_dev: T::from_f64(d),
+        warning,
+    })
 }
 
 /// [`pipeline_diameter`](crate::pipeline::pipeline_diameter) for independent measured fields and flow.
@@ -166,16 +418,100 @@ pub fn pipeline_diameter_u<T: Float>(
     input: &PipelineInput<Measured<T>>,
     q: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let plain = PipelineInput { sg: input.sg.value(), t_avg: input.t_avg.value(), length: input.length.value(), diameter: input.diameter.value(), p1: input.p1.value(), p2: input.p2.value(), z_avg: input.z_avg.value(), efficiency: input.efficiency.value(), viscosity: input.viscosity.value(), t_std: input.t_std.value(), p_std: input.p_std.value() };
+    let plain = PipelineInput {
+        sg: input.sg.value(),
+        t_avg: input.t_avg.value(),
+        length: input.length.value(),
+        diameter: input.diameter.value(),
+        p1: input.p1.value(),
+        p2: input.p2.value(),
+        z_avg: input.z_avg.value(),
+        efficiency: input.efficiency.value(),
+        viscosity: input.viscosity.value(),
+        t_std: input.t_std.value(),
+        p_std: input.p_std.value(),
+    };
     let plain_result = crate::pipeline::pipeline_diameter(formula, &plain, q.value())?;
-    let x = [input.sg.value().to_f64(), input.t_avg.value().to_f64(), input.length.value().to_f64(), input.diameter.value().to_f64(), input.p1.value().to_f64(), input.p2.value().to_f64(), input.z_avg.value().to_f64(), input.efficiency.value().to_f64(), input.viscosity.value().to_f64(), input.t_std.value().to_f64(), input.p_std.value().to_f64(), q.value().to_f64()];
-    let u = [input.sg.std_dev().to_f64(), input.t_avg.std_dev().to_f64(), input.length.std_dev().to_f64(), input.diameter.std_dev().to_f64(), input.p1.std_dev().to_f64(), input.p2.std_dev().to_f64(), input.z_avg.std_dev().to_f64(), input.efficiency.std_dev().to_f64(), input.viscosity.std_dev().to_f64(), input.t_std.std_dev().to_f64(), input.p_std.std_dev().to_f64(), q.std_dev().to_f64()];
+    let x = [
+        input.sg.value().to_f64(),
+        input.t_avg.value().to_f64(),
+        input.length.value().to_f64(),
+        input.diameter.value().to_f64(),
+        input.p1.value().to_f64(),
+        input.p2.value().to_f64(),
+        input.z_avg.value().to_f64(),
+        input.efficiency.value().to_f64(),
+        input.viscosity.value().to_f64(),
+        input.t_std.value().to_f64(),
+        input.p_std.value().to_f64(),
+        q.value().to_f64(),
+    ];
+    let u = [
+        input.sg.std_dev().to_f64(),
+        input.t_avg.std_dev().to_f64(),
+        input.length.std_dev().to_f64(),
+        input.diameter.std_dev().to_f64(),
+        input.p1.std_dev().to_f64(),
+        input.p2.std_dev().to_f64(),
+        input.z_avg.std_dev().to_f64(),
+        input.efficiency.std_dev().to_f64(),
+        input.viscosity.std_dev().to_f64(),
+        input.t_std.std_dev().to_f64(),
+        input.p_std.std_dev().to_f64(),
+        q.std_dev().to_f64(),
+    ];
     let ([d], warning) = std_devs(
-        |[sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std, q]: &[f64; 12]| {
-            let plain = PipelineInput { sg: *sg, t_avg: *t_avg, length: *length, diameter: *diameter, p1: *p1, p2: *p2, z_avg: *z_avg, efficiency: *efficiency, viscosity: *viscosity, t_std: *t_std, p_std: *p_std };
-            crate::pipeline::pipeline_diameter(formula, &plain, *q).ok().map(|r| [r])
+        |[
+            sg,
+            t_avg,
+            length,
+            diameter,
+            p1,
+            p2,
+            z_avg,
+            efficiency,
+            viscosity,
+            t_std,
+            p_std,
+            q,
+        ]: &[f64; 12]| {
+            let plain = PipelineInput {
+                sg: *sg,
+                t_avg: *t_avg,
+                length: *length,
+                diameter: *diameter,
+                p1: *p1,
+                p2: *p2,
+                z_avg: *z_avg,
+                efficiency: *efficiency,
+                viscosity: *viscosity,
+                t_std: *t_std,
+                p_std: *p_std,
+            };
+            crate::pipeline::pipeline_diameter(formula, &plain, *q)
+                .ok()
+                .map(|r| [r])
         },
-        &["sg", "t_avg", "length", "diameter", "p1", "p2", "z_avg", "efficiency", "viscosity", "t_std", "p_std", "q"], &x, &u,
+        &[
+            "sg",
+            "t_avg",
+            "length",
+            "diameter",
+            "p1",
+            "p2",
+            "z_avg",
+            "efficiency",
+            "viscosity",
+            "t_std",
+            "p_std",
+            "q",
+        ],
+        &x,
+        &u,
     )?;
-    Ok(Uncertain { value: plain_result, std_dev: T::from_f64(d), warning })
+    Ok(Uncertain {
+        value: plain_result,
+        std_dev: T::from_f64(d),
+        warning,
+    })
 }

@@ -91,6 +91,7 @@ pub mod isentropic_inverse;
 pub mod normal_shock;
 pub mod normal_shock_inverse;
 pub mod nozzle;
+mod numeric_slope;
 pub mod oblique;
 pub mod oblique_wave;
 pub mod pipe_flow;
@@ -101,14 +102,13 @@ pub mod rayleigh_inverse;
 pub mod reflection;
 pub mod shock_polar;
 pub mod uncertain;
-mod numeric_slope;
-mod uncertain_rest_pipeline;
-#[path = "generated/uncertain_rest.rs"]
-pub mod uncertain_rest;
 pub mod uncertain_conical;
 mod uncertain_flow;
 mod uncertain_ops;
 mod uncertain_part4;
+#[path = "generated/uncertain_rest.rs"]
+pub mod uncertain_rest;
+mod uncertain_rest_pipeline;
 mod uncertain_shock;
 mod uncertain_wave;
 pub mod vibrational;

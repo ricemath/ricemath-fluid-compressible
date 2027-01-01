@@ -1,30 +1,43 @@
+# ruff: noqa: E501  the templates hold long lines of Rust text
 """Generate measured scalar forms and fixed-seed Monte Carlo tests; --check verifies them."""
+
 import pathlib
 import re
 import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-HEAD = '// Written by tools/gen_uncertain_rest.py from tools/uncertain_rest.tsv. Do not edit.\n'
-CRATE = 'ricemath_fluid_compressible'
+HEAD = "// Written by tools/gen_uncertain_rest.py from tools/uncertain_rest.tsv. Do not edit.\n"
+CRATE = "ricemath_fluid_compressible"
 
 
-def signature(module, name):
+def signature(module: str, name: str) -> tuple[list[str], int, str]:
     """Read the generic plain function signature, including tuple and struct outputs."""
-    text = (ROOT / f'src/{module}.rs').read_text()
-    match = re.search(r'\npub fn ' + name + r'<T: Float>\((.*?)\) -> Result<(.*?), Error> \{', text, re.S)
+    text = (ROOT / f"src/{module}.rs").read_text()
+    match = re.search(
+        r"\npub fn " + name + r"<T: Float>\((.*?)\) -> Result<(.*?), Error> \{", text, re.DOTALL
+    )
     if not match:
-        raise SystemExit(f'{module}::{name}: signature not found')
-    params = [p.strip().split(':')[0] for p in match[1].split(',') if p.strip()]
+        msg = f"{module}::{name}: signature not found"
+        raise SystemExit(msg)
+    params = [p.strip().split(":")[0] for p in match[1].split(",") if p.strip()]
     result = match[2]
-    fields = {'IsothermalFlow<T>': ['mass_flux', 'outlet_pressure'],
-              'AdiabaticFlow<T>': ['mass_flux', 'mach1', 'mach2', 'temperature2', 'outlet_pressure']}.get(result, [])
-    count = len(fields) or (result.count('T') if result.startswith('(') else 1)
-    extract = ', '.join(f'r.{f}' for f in fields) if fields else ', '.join(f'r.{i}' for i in range(count)) if count > 1 else 'r'
+    fields = {
+        "IsothermalFlow<T>": ["mass_flux", "outlet_pressure"],
+        "AdiabaticFlow<T>": ["mass_flux", "mach1", "mach2", "temperature2", "outlet_pressure"],
+    }.get(result, [])
+    count = len(fields) or (result.count("T") if result.startswith("(") else 1)
+    extract = (
+        ", ".join(f"r.{f}" for f in fields)
+        if fields
+        else ", ".join(f"r.{i}" for i in range(count))
+        if count > 1
+        else "r"
+    )
     return params, count, extract
 
 
-TEST_HEAD = '''//! Fixed-seed Monte Carlo checks for the measured forms.
+TEST_HEAD = """//! Fixed-seed Monte Carlo checks for the measured forms.
 use ricemath_fluid_compressible::uncertain::Measured;
 struct Random(u64);
 impl Random {
@@ -59,38 +72,46 @@ fn check<const N: usize, const M: usize>(name: &str, x: [f64; N], u: [f64; N], f
         assert!((got[j].1 - spread).abs() <= 0.05 * spread + 1e-300, "{name}: result {j}: {} and {spread}", got[j].1);
     }
 }
-'''
+"""
 
 
-def main():
+def main() -> int:
     """Render wrappers and tests from their reproducible input examples."""
-    source = [HEAD, '''//! Measured forms with checked numerical slopes for independent inputs.
+    source = [
+        HEAD,
+        """//! Measured forms with checked numerical slopes for independent inputs.
 use crate::Float;
 use crate::numeric_slope::std_devs;
 use crate::uncertain::{Measured, Uncertain, UncertainError};
-''']
+""",
+    ]
     tests = [HEAD, TEST_HEAD]
     number = 0
-    for line in (ROOT / 'tools/uncertain_rest.tsv').read_text().splitlines():
-        if not line.strip() or line.startswith('#'):
+    for line in (ROOT / "tools/uncertain_rest.tsv").read_text().splitlines():
+        if not line.strip() or line.startswith("#"):
             continue
-        path, values, deviations = line.split('\t')
-        module, name = path.split('::')
+        path, values, deviations = line.split("\t")
+        module, name = path.split("::")
         params, count, extract = signature(module, name)
-        values, deviations = values.split(';'), deviations.split(';')
+        values, deviations = values.split(";"), deviations.split(";")
         if len(params) != len(values) or len(values) != len(deviations):
-            raise SystemExit(f'{path}: argument count mismatch')
+            msg = f"{path}: argument count mismatch"
+            raise SystemExit(msg)
         n = len(params)
-        args = ', '.join(f'{p}: Measured<T>' for p in params)
-        plain = ', '.join(f'{p}.value()' for p in params)
-        deref = ', '.join(f'*{p}' for p in params)
-        value = ', '.join(f'{p}.value().to_f64()' for p in params)
-        sd = ', '.join(f'{p}.std_dev().to_f64()' for p in params)
-        names = ', '.join(f'"{p}"' for p in params)
-        example = ', '.join(f'm({v}, {d})' for v, d in zip(values, deviations))
-        out = 'Uncertain<T>' if count == 1 else f'[Uncertain<T>; {count}]'
-        finish = 'let [d] = spread; Ok(Uncertain { value: plain_result[0], std_dev: T::from_f64(d), warning })' if count == 1 else 'Ok(core::array::from_fn(|i| Uncertain { value: plain_result[i], std_dev: T::from_f64(spread[i]), warning }))'
-        source.append(f'''
+        args = ", ".join(f"{p}: Measured<T>" for p in params)
+        plain = ", ".join(f"{p}.value()" for p in params)
+        deref = ", ".join(f"*{p}" for p in params)
+        value = ", ".join(f"{p}.value().to_f64()" for p in params)
+        sd = ", ".join(f"{p}.std_dev().to_f64()" for p in params)
+        names = ", ".join(f'"{p}"' for p in params)
+        example = ", ".join(f"m({v}, {d})" for v, d in zip(values, deviations, strict=True))
+        out = "Uncertain<T>" if count == 1 else f"[Uncertain<T>; {count}]"
+        finish = (
+            "let [d] = spread; Ok(Uncertain { value: plain_result[0], std_dev: T::from_f64(d), warning })"
+            if count == 1
+            else "let mut out = plain_result.map(|value| Uncertain { value, std_dev: T::ZERO, warning }); for (o, d) in out.iter_mut().zip(spread) { o.std_dev = T::from_f64(d); } Ok(out)"
+        )
+        source.append(f"""
 /// [`{name}`](crate::{path}) for independent measured inputs.
 ///
 /// Units, ranges and the order of returned real fields follow the plain function.
@@ -105,57 +126,90 @@ use crate::uncertain::{Measured, Uncertain, UncertainError};
 /// use {CRATE}::uncertain::Measured;
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
 /// let r = {CRATE}::uncertain_rest::{name}_u({example}).unwrap();
-/// assert!({'r' if count == 1 else 'r[0]'}.std_dev >= 0.0);
+/// assert!({"r" if count == 1 else "r[0]"}.std_dev >= 0.0);
 /// ```
 pub fn {name}_u<T: Float>({args}) -> Result<{out}, UncertainError> {{
     let plain_result = {{ let r = crate::{path}({plain})?; [{extract}] }};
     let (spread, warning) = std_devs(
-        |[{', '.join(params)}]: &[f64; {n}]| crate::{path}({deref}).ok().map(|r| [{extract}]),
+        |[{", ".join(params)}]: &[f64; {n}]| crate::{path}({deref}).ok().map(|r| [{extract}]),
         &[{names}], &[{value}], &[{sd}],
     )?;
     {finish}
 }}
-''')
-        tests.append(f'''
+""")
+        tests.append(f"""
 #[test]
 fn {name}_u_agrees_with_monte_carlo() {{
     let r = {CRATE}::uncertain_rest::{name}_u({example}).unwrap();
-    let f = |[{', '.join(params)}]: &[f64; {n}]| {{ let r = {CRATE}::{path}({deref}).unwrap(); [{extract}] }};
-    check("{name}", [{', '.join(values)}], [{', '.join(deviations)}], f, {'[(r.value, r.std_dev)]' if count == 1 else 'r.map(|r| (r.value, r.std_dev))'});
+    let f = |[{", ".join(params)}]: &[f64; {n}]| {{ let r = {CRATE}::{path}({deref}).unwrap(); [{extract}] }};
+    check("{name}", [{", ".join(values)}], [{", ".join(deviations)}], f, {"[(r.value, r.std_dev)]" if count == 1 else "r.map(|r| (r.value, r.std_dev))"});
 }}
-''')
+""")
         number += 1
-    fields = 'sg t_avg length diameter p1 p2 z_avg efficiency viscosity t_std p_std'.split()
-    for name in ['pipeline_inlet_pressure', 'pipeline_outlet_pressure', 'pipeline_length', 'pipeline_diameter']:
-        tests.append(f"""
+    fields = [
+        "sg",
+        "t_avg",
+        "length",
+        "diameter",
+        "p1",
+        "p2",
+        "z_avg",
+        "efficiency",
+        "viscosity",
+        "t_std",
+        "p_std",
+    ]
+    pipeline_tests = []
+    for name in [
+        "pipeline_inlet_pressure",
+        "pipeline_outlet_pressure",
+        "pipeline_length",
+        "pipeline_diameter",
+    ]:
+        body = f"""
 #[test]
 fn {name}_u_agrees_with_monte_carlo() {{
     use {CRATE}::pipeline::{{PipelineInput, PipelineFormula}};
     let x = [0.6, 300.0, 1000.0, 0.3, 500000.0, 400000.0, 0.9, 0.9, 0.00001, 288.7, 101325.0, 2.0];
     let u = x.map(|v| v * 0.001);
     for formula in [PipelineFormula::Weymouth, PipelineFormula::PanhandleA, PipelineFormula::PanhandleB, PipelineFormula::SpitzglassHigh, PipelineFormula::Oliphant, PipelineFormula::Fritzsche, PipelineFormula::Muller, PipelineFormula::Igt] {{
-        let input = PipelineInput {{ {', '.join(f'{f}: m(x[{i}], u[{i}])' for i, f in enumerate(fields))} }};
+        let input = PipelineInput {{ {", ".join(f"{f}: m(x[{i}], u[{i}])" for i, f in enumerate(fields))} }};
         let r = {CRATE}::pipeline::{name}_u(formula, &input, m(x[11], u[11])).unwrap();
-        let f = |[{', '.join(fields)}, q]: &[f64; 12]| {{
-            let input = PipelineInput {{ {', '.join(f'{f}: *{f}' for f in fields)} }};
+        let f = |[{", ".join(fields)}, q]: &[f64; 12]| {{
+            let input = PipelineInput {{ {", ".join(f"{f}: *{f}" for f in fields)} }};
             [{CRATE}::pipeline::{name}(formula, &input, *q).unwrap()]
         }};
         check("{name}", x, u, f, [(r.value, r.std_dev)]);
     }}
 }}
-""")
+"""
+        pipeline_tests.append(body)
+    tests.extend(pipeline_tests)
     stale = []
-    for path, chunks in [('src/generated/uncertain_rest.rs', source), ('tests/uncertain_rest.rs', tests)]:
-        final = subprocess.run(['rustfmt', '--edition', '2024', '--emit', 'stdout'], input=''.join(chunks), capture_output=True, text=True, check=True).stdout
+    for path, chunks in [
+        ("src/generated/uncertain_rest.rs", source),
+        ("tests/uncertain_rest.rs", tests),
+    ]:
+        final = subprocess.run(
+            ["rustfmt", "--edition", "2024", "--emit", "stdout"],  # noqa: S607
+            input="".join(chunks),
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
         file = ROOT / path
         if file.exists() and file.read_text() == final:
             continue
         stale.append(path)
-        if '--check' not in sys.argv:
+        if "--check" not in sys.argv:
             file.write_text(final)
-    print(f'{number} forms; ' + (', '.join(stale) or 'no file') + (' stale' if '--check' in sys.argv else ' written'))
-    return int(bool(stale) and '--check' in sys.argv)
+    print(
+        f"{number} forms; "
+        + (", ".join(stale) or "no file")
+        + (" stale" if "--check" in sys.argv else " written")
+    )
+    return int(bool(stale) and "--check" in sys.argv)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     raise SystemExit(main())
