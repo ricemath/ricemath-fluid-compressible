@@ -1,0 +1,1 @@
+- Fixed FURB115 finding: assert check_examples(text) == [] -> assert not check_examples(text). Focused tests: 4 passed.

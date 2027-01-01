@@ -61,7 +61,7 @@ def test_page_examples_have_python_blocks_and_results() -> None:
         return
     assert PAGE.is_file(), "docs/pages/examples.md is missing"
     text = PAGE.read_text(encoding="utf-8")
-    assert check_examples(text) == []
+    assert not check_examples(text)
 
 
 def test_each_python_block_prints_the_page_result(
