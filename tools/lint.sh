@@ -123,7 +123,7 @@ tools_of() { # the programs that a language needs
 
 missing_tool() {
     for tool in $(tools_of "$1"); do
-        command -v "$tool" >/dev/null 2>&1 || { echo "lint: the tool $tool for $1 is not installed"; return 0; }
+        command -v "$tool" >/dev/null 2>&1 || { echo "MISSING TOOL: $tool" >&2; return 0; }
     done
     return 1
 }
