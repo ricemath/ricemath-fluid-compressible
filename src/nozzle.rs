@@ -43,10 +43,6 @@ pub enum NozzleRegime {
     Underexpanded,
 }
 
-fn pw<T: Float>(x: T, y: T) -> T {
-    (y * x.ln()).exp()
-}
-
 fn check_k_r<T: Float>(k: T, r: T) -> Result<(), Error> {
     check_gamma(k)?;
     check_positive("r", r)
