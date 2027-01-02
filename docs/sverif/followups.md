@@ -1,38 +1,14 @@
-KEY_TAIL: SVERIF-FIX-R5-1-NOZZLE-CRITICAL-RATIO-F32
-TITLE: Compressible SVERIF fix R5-1: f32 critical_pressure_ratio near k = 1 (F4)
-SIZE: m
-DEPENDS_ON: none
-TEXT: Finding F4 of docs/sverif/report.md (grade C, open after recheck 4): f32 `critical_pressure_ratio` in src/nozzle.rs at k = 1 + 2^-12 returns 0.6064381003379822; mpmath and the f64 crate value are 0.6064751357262824 (relative error 6.1e-5, about 1000 f32 eps; the value is well conditioned as k tends to 1). Turn on the ignored test `critical_pressure_ratio_near_one_f32` in tests/sverif.rs by removing its `#[ignore]` after the fix, and drop the f32 skip for k below 1.001 in `fresh_points_new_f32`. Files it may change: src/nozzle.rs, tests/nozzle.rs, spec/nozzle.yaml, tests/sverif.rs, docs/sverif/report.md. Pass when: `cargo test --offline --test sverif` passes with 0 ignored and `tools/gate.sh` exits 0 with last line GATE GREEN.
-CRITERIA:
-1. Given k = 1 + 2^-10, 1 + 2^-12, 1 + 2^-13 and 1 + 2^-14 at f32, when `critical_pressure_ratio` runs, then each result is within 16 f32 eps of the f64 crate value, proved by `critical_pressure_ratio_near_one_f32` in tests/sverif.rs with no `#[ignore]`.
-2. Given the fresh rows of tests/sverif/generated/fresh_points.tsv, when `fresh_points_new_f32` runs, then the row k = 1 + 2^-12 of `critical_pressure_ratio` is compared (no skip) and passes.
-3. Given the head, when src/nozzle.rs is read, then `critical_pressure_ratio` computes in the caller precision `T` with no `f64` step, as its `Precision:` doc line states.
-4. Given docs/sverif/report.md, when finding F4 is read, then it is marked closed with the command and its output.
-KEY_TAIL: SVERIF-FIX-R5-2-PLAN-EXCLUSIONS-OUTDATED
-TITLE: Compressible SVERIF fix R5-2: PLAN.md and README exclusion lists name implemented functions (F5)
-SIZE: m
-DEPENDS_ON: none
-TEXT: Finding F5 of docs/sverif/report.md (grade B, open after recheck 4): PLAN.md (the paragraph "Later, not in 0.1") lists conical shocks, real gas and variable gamma, and shock polars and reflected shocks as not implemented, and statement D1.16 and D6.5 of docs/sverif/dod.md repeat that list, but src/ has `conical`, `vibrational`, `shock_polar`, `reflection`, `pipe_flow`, `pipeline`, `nozzle` and `compression` (127 public names). Update the exclusion text to the real scope and say which items are still later (units, calculator pages, a comparison with the NACA 1135 tables). Files it may change: PLAN.md, README.md, docs/sverif/report.md. Pass when: `python3 -I tools/check_user_text.py` and `tools/gate.sh` exit 0, the gate last line is GATE GREEN.
-CRITERIA:
-1. Given PLAN.md, when the paragraph "Later, not in 0.1" is read, then it names none of the implemented items (conical shock, variable gamma, shock polar, reflection) as later.
-2. Given README.md, when its scope and exclusion text is read, then it lists the public modules of src/lib.rs and no implemented module as excluded.
-3. Given docs/sverif/report.md, when statements D1.16 and D6.5 are read, then each is yes with the line numbers of the changed text, or no with the remaining gap.
-KEY_TAIL: SVERIF-FIX-R5-3-CHECK-SKIPPED-FAMILIES
-TITLE: Compressible SVERIF fix R5-3: check the families that recheck 4 left SKIPPED (pipeline, conical, reflection, vibrational shock, nozzle regime, _propagate forms)
-SIZE: m
-DEPENDS_ON: none
-TEXT: Statements D1.19 to D1.29, D2.18 to D2.23 (pipeline, conical, reflection, adiabatic, vibrational shock, uncertain forms), D3.17 to D3.22 and D4.20 to D4.25 of docs/sverif/dod.md are SKIPPED with the reason "not checked in this row" in docs/sverif/report.md. Extend tools/sverif/fresh_points.py with mpmath values for `pipeline_flow` and its four inverses, `conical_shock_*_taylor_maccoll` (mpmath odefun), `oblique_shock_regular_reflection`, `end_wall_reflected_shock_pressure_ratio`, `adiabatic_mass_flux`, `isothermal_inlet_pressure`, `thrust_coefficient`, `nozzle_regime`, `vibrational_isentropic_mach` and `vibrational_normal_shock`, and add tests for the edges and properties of D3.18 to D3.22 and D4.20 to D4.25 in tests/sverif.rs. Any wrong value stays as a test with `#[ignore = "<finding id>"]`. Files it may change: docs/sverif/dod.md (new statements only), docs/sverif/report.md, tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv. Pass when: `cargo test --offline --test sverif` passes and `tools/gate.sh` exits 0 with last line GATE GREEN.
-CRITERIA:
-1. Given the fresh rows of the pipeline, conical, reflection, adiabatic, thrust and vibrational shock functions, when `fresh_points_new_f64` and `fresh_points_new_f32` run, then each row is within the bound or its function has an ignored test that names an open finding.
-2. Given each `_propagate` and `_u` form of the new modules, when the new test runs at f32 and f64, then the value equals the plain function, a zero std_dev gives 0 and a std_dev matches an mpmath derivative.
-3. Given each new function, when it runs with 0, -1, NaN and infinity at each argument, then it returns InvalidInput naming the argument, and the range ends of the range notes of spec/ give the stated result.
-4. Given docs/sverif/report.md, when its table is read, then no statement of D1.18 to D7.8 is SKIPPED for the reason "not checked in this row".
+# SVERIF follow-ups (recheck 5, 2027-01-01, base d266551433d92ce0e729ad71474a0ad7eb62dfce)
 
-STATUS (current repair, 2027-01-01):
+Grade B. Closed in recheck 5 by running their tests: F1, F2, F3, F4 (evidence in report.md).
+Open: F5 (grade B), F6 (grade B, D5.20 and D5.21), D3.19, D3.20, D3.22, D4.24 (coverage matrices),
+D7.6 (whole gate, run by the factory). Limit: NACA/upstream tables and mutation runs need sources or
+tools that this task may not use; their grade stays.
 
-The task definitions above are retained. The table below is the current disposition, not a new
-independent review or a grade. A repaired coverage gap does not imply that untested parameter
-ranges have been verified. The report's recheck-4 table is historical.
+Open rows to plan (text is data; each needs its own authorized paths):
+1. F5: edit PLAN.md ("Later, not in 0.1") and README.md so no implemented module is listed as later. Given PLAN.md, when that paragraph is read, then it names no implemented item.
+2. F6: export the 59 added functions through the Python root API (python/ package) and list them in the C/wasm/Go name matrix. Given `python3 -I tools/sverif/python_check.py`, when it runs, then it exits 0.
+3. D3.19, D3.20, D3.22, D4.24: write the one-step-adjacent, largest-finite, subnormal and property matrices at f32 and f64 in tests/sverif_endpoints.rs.
 
 | Finding or statement | Disposition and evidence or precise remaining requirement |
 |---|---|
@@ -41,7 +17,7 @@ ranges have been verified. The report's recheck-4 table is historical.
 | F3 | repaired on the retained base. Both `oblique_max_and_sonic_at_very_large_mach_f32` and `oblique_max_and_sonic_at_other_large_mach_f32` pass without ignore. |
 | Retained review: Perl page and plain API snapshot | repaired: `tests/perl_page.rs::every_perl_example_prints_what_the_page_shows` and `tests/plain_api_unchanged.rs::plain_signatures_and_result_bits_are_unchanged` pass. The F4 algorithm repair changes the displayed f32 result at k = 1.1 from 0.584680 to 0.584679, and three critical-ratio snapshot pins (one f32, two f64). The page replay update and `tools/oracle/gen_plain_api.py` regenerate these outputs; no numerical tolerance or compatibility check is relaxed. Restoring the corresponding pre-repair page or snapshot makes its named test fail. |
 | F4 / SVERIF-FIX-R5-1 | repaired on the retained base. `critical_pressure_ratio_near_one_f32`, `fresh_points_new_f32` pass; no f32 critical-ratio row is skipped. |
-| F5 / D1.16 / D6.5 / SVERIF-FIX-R5-2 | open: PLAN.md and README.md are outside the authorized edit paths. Their historical exclusion lists require a separate authorized edit. The implementations include pipe flow, conical shocks, vibrational gas, shock polar and reflection; do not rely on the old exclusion list as a current inventory. |
+| F5 / D1.16 / D6.5 / SVERIF-FIX-R5-2 | open: (rechecked: PLAN.md lines 50-51 unchanged) PLAN.md and README.md are outside the authorized edit paths. Their historical exclusion lists require a separate authorized edit. The implementations include pipe flow, conical shocks, vibrational gas, shock polar and reflection; do not rely on the old exclusion list as a current inventory. |
 | SVERIF-FIX-R5-3 / D7.7 | repaired in part: `fresh_points_cover_previously_skipped_families` fails on the retained table and passes after regeneration. `fresh_points_new_f64` and `_f32` now replay pipeline, conical, reflection, adiabatic flow, inlet pressure, nozzle pressure, discharge, thrust and vibrational shock rows. Detailed remaining gaps are identified below. |
 | D1.19 | repaired: `tests/sverif_endpoints.rs::compression_area_wave_exact_uncertainty_f32` and `_f64` call both compression `_propagate` and `_u` forms, retain the plain value and give zero deviation for exact inputs. `fresh_points_new_f32` and `_f64` replay independent mpmath standard deviations for both compression forms. |
 | D1.20 / D2.17 | repaired in part: fresh pressure, thrust-coefficient, discharge, thrust and specific-impulse rows pass at both types; `tests/nozzle.rs::regimes` and `shock_location` pass. Exhaustive f32 regime/shock-location boundary checks remain open. |
@@ -72,45 +48,4 @@ ranges have been verified. The report's recheck-4 table is historical.
 | D7.5 / D7.8 | repaired: 48 sverif tests pass in under two seconds; the new tests are below one minute. No board/log reads, Petri changes, page fetches or mutation runs were added. |
 | D7.6 | open: this session is explicitly forbidden to run the whole gate. The factory must run tools/gate.sh and confirm exit 0 with last line GATE GREEN. This pending run alone is not unfinished implementation. |
 | Input limits: NACA/upstream inventory and mutation evidence | open: source text, published-table comparisons and mutation outputs are not available as local evidence. This task prohibits fetching pages and running mutation checks. An authorized later check must supply them; no source locator, source-derived value or mutation result was invented. |
-
-Reproduction:
-
-- `python3 -I tools/oracle/gen_plain_api.py` regenerates all 966 compatibility pins; a byte comparison before and after regeneration reports no changes.
-- `RICEMATH_PAGE_UPDATE=1 nice -n 10 cargo test --offline --locked -j 2 --test perl_page every_perl_example_prints_what_the_page_shows` regenerates the Perl example outputs; a byte comparison reports no changes. The same test without the update variable passes its strict output comparisons.
-- `nice -n 10 cargo test --offline --locked -j 2 --test perl_page --test plain_api_unchanged` passes both retained review regressions (eight tests pass; the explicit snapshot emitter stays ignored for normal runs because it writes generator output).
-- `nice -n 10 python3 -I tools/sverif/fresh_points.py` regenerates the fresh table from existing independent oracle helpers. Inputs are rounded before evaluation; new rows use the existing freshness filter. The original 786 O/S comparisons still agree to 1.04e-62.
-- `nice -n 10 cargo test --offline --locked -j 2 --test sverif --test sverif_followups` runs the repaired inventory and ledger checks. Both fail without their corresponding table/document repairs.
-- `nice -n 10 cargo test --offline --locked -j 2 --test compression --test nozzle --test pipeline --test pipe_flow --test expansion_x28 --test uncertain_conical --test uncertain_flow --test uncertain_part4 -- --test-threads=2` runs the supporting numerical/property suites.
-- `tools/gen_number_forms.py --check --complete`, `tools/gen_keep.py --check` and `tools/matlab/gen_mex.py --check` pass without changing generated pages or lists.
-
-The remaining open local test matrices above are implementation work, not unavailable external inputs.
-They must not be reported as passed or treated as closed solely because this ledger names them.
-
-Post-check lint findings: repaired. `pyright tools/sverif/extended_points.py` reports zero errors; `refurb tools/sverif/extended_points.py` and `ruff check tools/sverif/extended_points.py` pass. Numeric annotations follow the existing `tools/oracle/gen_uncertainty_scope.py` pattern for the dynamically created mpmath class. Reference standard-state constants use module dictionary entries. Fixed iteration inputs use tuples. No lint exception, formula change or tolerance change was added.
-
-Post-check runtime evidence: `nice -n 10 python3 -I tools/sverif/fresh_points.py --out target/sverif/fresh_points-lint-check.tsv` reproduces all 1093 retained data rows exactly (excluding the environment/date header); 786 O/S comparisons agree, largest difference 1.04e-62. `cargo test --offline --locked -j 2 --test sverif --test sverif_followups` passes 49 tests with zero ignored, both with default features and with `--no-default-features`. Fixture manifest and spec checks also pass. The full gate remains reserved for the factory.
-
-
-Retained-review continuation evidence (2027-01-01): repaired. The numerical lines quoted in
-that review are diagnostics from passing fixture replays, not failed tolerance assertions.
-`Report.worst` in tests/common/mod.rs is measured in `eps * scale` units; its limit is the
-row's `k`, rather than one. The strict per-row O/X/P checks remain unchanged. The command
-`nice -n 10 cargo test --offline --locked -j 2 --test isentropic --test normal_shock --test fanno --test rayleigh_inverse`
-passes 36 tests, including both precision replays for every function named by the review.
-The retained Perl page and plain API checks also pass (8 tests; one explicit snapshot emitter ignored).
-
-Additional independent uncertainty coverage: `tools/sverif/fresh_points.py` now writes 1097
-rows, with 331 newer-family rows. Four added rows differentiate independent area and wave-angle
-roots on both branches, using the existing oracle helpers. The inventory assertion first failed
-with `no fresh rows for uncertain_area_sub`; after generator repair all 48 sverif tests pass.
-No oracle tolerance or original fixture changes. `tests/sverif_endpoints.rs` adds six checks
-of both precisions, each finishing below one second. These checks expose no numerical defect;
-equivalent sonic formulas differ by one f32 ULP, so their comparison uses the stated rounding
-bound while equality of the three pressure tuple components remains exact.
-
-Acceptance evidence: criterion 1 is checked by
-`tests/sverif_followups.rs::every_finding_has_proof_or_a_specific_remaining_requirement`.
-Criterion 2 is checked by `tests/sverif.rs::fresh_points_cover_previously_skipped_families`
-and both `fresh_points_new_*` tests, together with the new endpoint/value checks.
-Criterion 3 requires the factory's full gate; this session does not claim GATE GREEN.
-The remaining local matrices above remain unfinished work, distinct from that pending gate run.
+| F6 / D5.20 / D5.21 | open: Python root exports 50 of 109 functions; `tools/sverif/python_check.py` inventory check is red; no wrong value. |
