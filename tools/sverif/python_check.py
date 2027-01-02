@@ -38,9 +38,9 @@ BRANCH_PARAMETERS = frozenset({"regime", "branch"})
 FAILURES: list[str] = []
 
 sys.path.insert(0, str(ROOT / "python"))
-PACKAGE: Any = importlib.import_module("ricemath_fluid_compressible")
-ERRORS: Any = importlib.import_module("ricemath_fluid_compressible._errors")
-NATIVE: Any = importlib.import_module("ricemath_fluid_compressible._native")
+PACKAGE: Any = importlib.import_module("pyrmathfluidcompressible")
+ERRORS: Any = importlib.import_module("pyrmathfluidcompressible._errors")
+NATIVE: Any = importlib.import_module("pyrmathfluidcompressible._native")
 # The package functions of __all__, each with its parameter names in order.
 PARAMS: dict[str, list[str]] = {
     n: list(inspect.signature(getattr(PACKAGE, n)).parameters)
@@ -138,12 +138,13 @@ def check_exports() -> None:
         if bad:
             fail(text)
     print(f"C symbols rm_comp_<name> resolved: {len(exported) - len(missing)} of {len(exported)}")
-    stub_path = ROOT / "python" / "ricemath_fluid_compressible" / "__init__.pyi"
+    stub_path = ROOT / "python" / "pyrmathfluidcompressible" / "__init__.pyi"
     stubs = {}
     for node in ast.parse(stub_path.read_text(encoding="utf-8")).body:
         if isinstance(node, ast.FunctionDef):
             params = [(a.arg, ast.unparse(a.annotation)) for a in node.args.args if a.annotation]
-            stubs[node.name] = (params, ast.unparse(node.returns) if node.returns else "")
+            # The plain overload comes first; later uncertainty overloads must not replace it.
+            stubs.setdefault(node.name, (params, ast.unparse(node.returns) if node.returns else ""))
     differ: list[str] = []
     textual: list[str] = []
     for name in exported:

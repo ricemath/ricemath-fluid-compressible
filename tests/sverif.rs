@@ -2,6 +2,8 @@
 //! `tools/sverif/fresh_points.py`) and edge, error and property tests of `docs/sverif/dod.md`.
 
 mod common;
+#[path = "sverif/uncertain_states.rs"]
+mod uncertain_states;
 
 use common::{Table, args, num, opt, regime, shock_branch, within};
 use ricemath_fluid_compressible::*;
@@ -182,7 +184,61 @@ fn call_new<T: Float>(name: &str, a: &[T]) -> S<T> {
         "shock_polar_pressure_p" => {
             e(shock_polar::shock_polar_pressure(a[0], a[1], a[2]).map(|x| x.1))
         }
-        _ => panic!("unknown function {name}"),
+        _ => call_extended(name, a),
+    }
+}
+
+/// Dispatch of the previously omitted families, without changing the existing row bounds.
+fn call_extended<T: Float>(name: &str, a: &[T]) -> S<T> {
+    fn e<X: core::fmt::Debug>(r: Result<X, impl core::fmt::Debug>) -> S<X> {
+        r.map_err(|x| format!("{x:?}"))
+    }
+    use ricemath_fluid_compressible::{nozzle as n, pipe_flow as p};
+    if name.starts_with("uncertain_") {
+        return uncertain_states::call(name, a);
+    }
+    if name == "pipeline_flow" {
+        return call_pipeline(a);
+    }
+    match name {
+        "thrust_u_std" => {
+            use uncertain::Measured;
+            e(n::thrust_u(
+                Measured::new(a[0], a[3]).unwrap(),
+                Measured::new(a[1], a[4]).unwrap(),
+                Measured::new(a[2], a[5]).unwrap(),
+            )
+            .map(|s| s.std_dev))
+        }
+        "discharge_mass_flow_u_std" => {
+            use uncertain::Measured;
+            let vals: [Measured<T>; 5] =
+                core::array::from_fn(|i| Measured::new(a[i], a[i + 5]).unwrap());
+            e(
+                n::discharge_mass_flow_u(vals[0], vals[1], vals[2], a[10], a[11], vals[3], vals[4])
+                    .map(|s| s.std_dev),
+            )
+        }
+        "adiabatic_mass_flux" => {
+            e(p::adiabatic_mass_flux(a[0], a[1], a[2], a[3], a[4], a[5]).map(|s| s.mass_flux))
+        }
+        "isothermal_inlet_pressure" => e(p::isothermal_inlet_pressure(
+            a[0], a[1], a[2], a[3], a[4], a[5], a[6],
+        )),
+        "nozzle_pressure_0" | "nozzle_pressure_1" | "nozzle_pressure_2" => {
+            e(n::nozzle_pressure_ratios(a[0], a[1]).map(|s| match name {
+                "nozzle_pressure_0" => s.0,
+                "nozzle_pressure_1" => s.1,
+                _ => s.2,
+            }))
+        }
+        "thrust_coefficient" => e(n::thrust_coefficient(a[0], a[1], a[2])),
+        "thrust" => e(n::thrust(a[0], a[1], a[2])),
+        "specific_impulse" => e(n::specific_impulse(a[0], a[1])),
+        "discharge_mass_flow" => {
+            e(n::discharge_mass_flow(a[0], a[1], a[2], a[3], a[4], a[5], a[6]).map(|s| s.0))
+        }
+        _ => call_state(name, a),
     }
 }
 
@@ -199,12 +255,6 @@ fn fresh_new<T: Float>(tol: f64) -> (Vec<String>, usize, f64) {
         }
         n += 1;
         let (name, o, scale) = (field(r, cf), num(field(r, co)), num(field(r, cs)));
-        if name == "critical_pressure_ratio"
-            && T::MANTISSA_DIGITS == 24
-            && num(field(r, cm)) < 1.001
-        {
-            continue; // finding F4: `critical_pressure_ratio_near_one_f32`
-        }
         let a: Vec<T> = field(r, cm)
             .split(';')
             .map(|x| T::from_f64(num(x)))
@@ -1678,6 +1728,40 @@ const VALID_NEW: &[(&str, &[f64])] = &[
         &[1.0, 287.0, 101_325.0, 288.15],
     ),
     ("vibrational_gamma", &[1.4, 3000.0, 600.0]),
+    (
+        "isothermal_inlet_pressure",
+        &[1.5e5, 100.0, 300.0, 287.0, 0.02, 100.0, 0.1],
+    ),
+    (
+        "adiabatic_mass_flux",
+        &[1.375, 183_125.0, 319.25, 125_125.0, 287.125, 7.25],
+    ),
+    (
+        "vibrational_isentropic_mach",
+        &[1.375, 3101.25, 1875.5, 537.25],
+    ),
+    (
+        "vibrational_isentropic_pressure_ratio",
+        &[1.375, 3101.25, 1875.5, 537.25],
+    ),
+    ("vibrational_shock_p", &[1.375, 3101.25, 2.375, 537.25]),
+    ("conical_0", &[1.375, 2.375, 0.6875]),
+    ("reflection_5", &[1.375, 3.125, 0.4375]),
+    ("end_wall_reflected_shock_pressure_ratio", &[1.375, 3.125]),
+    ("nozzle_pressure_0", &[2.3125, 1.375]),
+    ("thrust_coefficient", &[2.3125, 0.078_125, 1.375]),
+    (
+        "discharge_mass_flow",
+        &[
+            0.003_125,
+            1_825_000.0,
+            581.25,
+            1_612_500.0,
+            1.375,
+            287.125,
+            0.96875,
+        ],
+    ),
     ("shock_polar_velocity_u", &[1.4, 2.0, 1.2]),
     ("shock_polar_pressure_theta", &[1.4, 2.0, 1.2]),
 ];
@@ -1826,7 +1910,6 @@ fn new_uncertain_forms_f32() {
 /// problem is well conditioned (the value tends to exp(-1/2) as k tends to 1); the f64 result
 /// of the crate agrees with the mpmath rows of `fresh_points.tsv`, so it is the reference here.
 #[test]
-#[ignore = "finding F4 of docs/sverif/report.md: f32 critical_pressure_ratio near k = 1"]
 fn critical_pressure_ratio_near_one_f32() {
     for k in [
         1.0 + 2.0_f64.powi(-12),
@@ -1892,5 +1975,206 @@ fn oblique_max_and_sonic_at_other_large_mach_f32() {
                 "{what} at gamma {g} Mach {m}: f32 {narrow:e} f64 {wide:e}"
             );
         }
+    }
+}
+
+/// The omitted recheck-4 families must have independent fresh rows, including every state field.
+#[test]
+fn fresh_points_cover_previously_skipped_families() {
+    let table = Table::read_file("../sverif/generated/fresh_points.tsv");
+    let column = table.col("function");
+    for name in [
+        "pipeline_flow",
+        "adiabatic_mass_flux",
+        "isothermal_inlet_pressure",
+        "uncertain_reflection_0",
+        "uncertain_reflection_1",
+        "uncertain_reflection_2",
+        "uncertain_reflection_3",
+        "uncertain_reflection_4",
+        "uncertain_reflection_5",
+        "uncertain_vibration_0",
+        "uncertain_vibration_1",
+        "uncertain_vibration_2",
+        "uncertain_vibration_iso_0",
+        "uncertain_vibration_iso_1",
+        "uncertain_polar_0",
+        "uncertain_polar_1",
+        "uncertain_polar_2",
+        "uncertain_polar_3",
+        "uncertain_area_sub",
+        "uncertain_area_super",
+        "uncertain_wave_weak",
+        "uncertain_wave_strong",
+        "discharge_mass_flow_u_std",
+        "thrust_u_std",
+        "conical_0",
+        "conical_1",
+        "conical_2",
+        "reflection_5",
+        "vibrational_shock_p",
+        "vibrational_shock_rho",
+        "vibrational_shock_t",
+        "vibrational_isentropic_mach",
+        "vibrational_isentropic_pressure_ratio",
+        "nozzle_pressure_0",
+        "nozzle_pressure_1",
+        "nozzle_pressure_2",
+        "thrust_coefficient",
+        "thrust",
+        "specific_impulse",
+        "discharge_mass_flow",
+    ] {
+        assert!(
+            table.rows.iter().any(|r| field(r, column) == name),
+            "no fresh rows for {name}"
+        );
+    }
+}
+
+/// D3.18, D4.20, D4.21 and D4.25 at both caller precisions.
+fn omitted_properties<T: Float>() {
+    use ricemath_fluid_compressible::{compression as c, nozzle as n, vibrational as v};
+    use uncertain::Measured;
+    let exact = |x| Measured::exact(t::<T>(x));
+    for eta in [0.0, -1.0, 1.01, f64::NAN, f64::INFINITY] {
+        assert!(c::isentropic_efficiency_from_polytropic(t::<T>(4.0), t(1.4), t(eta)).is_err());
+        assert!(c::polytropic_efficiency_from_isentropic(t::<T>(4.0), t(1.4), t(eta)).is_err());
+    }
+    for ratio in [0.0, 1.0, -1.0] {
+        assert!(c::isentropic_efficiency_from_polytropic(t::<T>(ratio), t(1.4), t(0.8)).is_err());
+    }
+    let work = |p, eta| {
+        c::isentropic_work_compression(t::<T>(312.5), t(1.375), t(1e5), t(p), t(0.9375), t(eta))
+            .unwrap()
+    };
+    assert!(work(5e5, 0.8) > work(3e5, 0.8));
+    assert!(work(5e5, 0.8) > work(5e5, 0.9));
+    let th = n::thrust_u(exact(0.003_125), exact(1_825_000.0), exact(1.53125)).unwrap();
+    assert_eq!(
+        th.value,
+        n::thrust(t::<T>(0.003_125), t(1_825_000.0), t(1.53125)).unwrap()
+    );
+    assert_eq!(th.std_dev, T::ZERO);
+    for back in [312_500.0, 1_612_500.0] {
+        let u = n::discharge_mass_flow_u(
+            exact(0.003_125),
+            exact(1_825_000.0),
+            exact(581.25),
+            t(back),
+            t(1.375),
+            exact(287.125),
+            exact(0.96875),
+        )
+        .unwrap();
+        let p = n::discharge_mass_flow(
+            t::<T>(0.003_125),
+            t(1_825_000.0),
+            t(581.25),
+            t(back),
+            t(1.375),
+            t(287.125),
+            t(0.96875),
+        )
+        .unwrap();
+        assert_eq!(u.value, p.0);
+        assert_eq!(u.std_dev, T::ZERO);
+    }
+    let shock = v::vibrational_normal_shock(t::<T>(1.375), t(3101.25), T::ONE, t(537.25)).unwrap();
+    assert_eq!(
+        (
+            shock.pressure_ratio,
+            shock.density_ratio,
+            shock.temperature_ratio
+        ),
+        (T::ONE, T::ONE, T::ONE)
+    );
+    let gamma = v::vibrational_gamma(t::<T>(1.375), t(1e5), T::ONE).unwrap();
+    assert!((gamma.to_f64() - 1.375).abs() <= 4.0 * T::EPSILON.to_f64());
+    assert!(
+        v::vibrational_gamma(t::<T>(1.375), T::ONE, t(1e6))
+            .unwrap()
+            .is_finite()
+    );
+    assert_ne!(batch_kernel(), "");
+}
+
+#[test]
+fn previously_omitted_properties_f64() {
+    omitted_properties::<f64>();
+}
+
+#[test]
+fn previously_omitted_properties_f32() {
+    omitted_properties::<f32>();
+}
+
+fn call_pipeline<T: Float>(a: &[T]) -> S<T> {
+    use pipeline::{PIPELINE_FORMULAS, PipelineInput};
+    let input = PipelineInput {
+        sg: a[1],
+        t_avg: a[2],
+        length: a[3],
+        diameter: a[4],
+        p1: a[5],
+        p2: a[6],
+        z_avg: a[7],
+        efficiency: a[8],
+        viscosity: a[9],
+        t_std: a[10],
+        p_std: a[11],
+    };
+    let formula = PIPELINE_FORMULAS
+        .iter()
+        .enumerate()
+        .find(|(i, _)| T::from_f64(f64::from(u32::try_from(*i).unwrap())) == a[0])
+        .map(|(_, f)| *f)
+        .unwrap();
+    pipeline::pipeline_flow(formula, &input).map_err(|e| format!("{e:?}"))
+}
+
+fn call_state<T: Float>(name: &str, a: &[T]) -> S<T> {
+    fn e<X: core::fmt::Debug>(r: Result<X, impl core::fmt::Debug>) -> S<X> {
+        r.map_err(|x| format!("{x:?}"))
+    }
+    use vibrational as v;
+    match name {
+        "end_wall_reflected_shock_pressure_ratio" => e(
+            reflection::end_wall_reflected_shock_pressure_ratio(a[0], a[1]),
+        ),
+        "vibrational_isentropic_mach" => e(v::vibrational_isentropic_mach(a[0], a[1], a[2], a[3])),
+        "vibrational_isentropic_pressure_ratio" => e(v::vibrational_isentropic_pressure_ratio(
+            a[0], a[1], a[2], a[3],
+        )),
+        "vibrational_shock_p" | "vibrational_shock_rho" | "vibrational_shock_t" => e(
+            v::vibrational_normal_shock(a[0], a[1], a[2], a[3]).map(|s| match name {
+                "vibrational_shock_p" => s.pressure_ratio,
+                "vibrational_shock_rho" => s.density_ratio,
+                _ => s.temperature_ratio,
+            }),
+        ),
+        "conical_0" | "conical_1" | "conical_2" => e(conical::conical_shock_flow_taylor_maccoll(
+            a[0], a[1], a[2],
+        )
+        .map(|s| match name {
+            "conical_0" => s.cone_angle,
+            "conical_1" => s.surface_mach,
+            _ => s.surface_pressure_ratio,
+        })),
+        "reflection_0" | "reflection_1" | "reflection_2" | "reflection_3" | "reflection_4"
+        | "reflection_5" => {
+            e(
+                reflection::oblique_shock_regular_reflection(a[0], a[1], a[2], ShockBranch::Weak)
+                    .map(|s| match name {
+                        "reflection_0" => s.deflection,
+                        "reflection_1" => s.intermediate_mach,
+                        "reflection_2" => s.reflected_wave_angle,
+                        "reflection_3" => s.wall_angle,
+                        "reflection_4" => s.downstream_mach,
+                        _ => s.pressure_ratio,
+                    }),
+            )
+        }
+        _ => panic!("unknown function {name}"),
     }
 }

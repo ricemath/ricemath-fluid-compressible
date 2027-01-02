@@ -49,10 +49,6 @@ pub enum NozzleRegime {
     Underexpanded,
 }
 
-fn pw<T: Float>(x: T, y: T) -> T {
-    (y * x.ln()).exp()
-}
-
 fn check_k_r<T: Float>(k: T, r: T) -> Result<(), Error> {
     check_gamma(k)?;
     check_positive("r", r)
@@ -274,7 +270,10 @@ pub fn throat_area_for_mass_flow<T: Float>(mdot: T, p0: T, t0: T, k: T, r: T) ->
 /// - Kind: derived. Derivation or definition: `docs/methods/nozzle.md#critical_pressure_ratio`.
 pub fn critical_pressure_ratio<T: Float>(k: T) -> Result<T, Error> {
     check_gamma(k)?;
-    value(pw(T::TWO / (k + T::ONE), k / (k - T::ONE)))
+    // 2/(k+1) = 1 - (k-1)/(k+1): ln_1p keeps the small difference, so the large exponent
+    // k/(k-1) does not amplify a rounding of the base.
+    let d = k - T::ONE;
+    value(((k / d) * (-(d / (k + T::ONE))).ln_1p()).exp())
 }
 
 /// Use this to get the mass flow of a convergent nozzle or an orifice from the back pressure.

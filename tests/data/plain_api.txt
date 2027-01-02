@@ -58,10 +58,10 @@ bits:conical_shock_wave_angle_taylor_maccoll:f64:1	4609689815841598411
 bits:conical_shock_wave_angle_taylor_maccoll:f64:2	4601575328197186170
 bits:critical_pressure_ratio:f32:0	1057439097
 bits:critical_pressure_ratio:f32:1	1057731792
-bits:critical_pressure_ratio:f32:2	1058046300
+bits:critical_pressure_ratio:f32:2	1058046301
 bits:critical_pressure_ratio:f64:0	4602933558869895786
-bits:critical_pressure_ratio:f64:1	4603090697982577953
-bits:critical_pressure_ratio:f64:2	4603259548707377517
+bits:critical_pressure_ratio:f64:1	4603090697982577950
+bits:critical_pressure_ratio:f64:2	4603259548707377519
 bits:discharge_mass_flow:f32:0	1129448753
 bits:discharge_mass_flow:f32:1	1128505379
 bits:discharge_mass_flow:f32:2	1146717730

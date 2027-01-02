@@ -69,7 +69,7 @@ Findings of the earlier report, read again:
 - F3: closed. `oblique_max_and_sonic_at_very_large_mach_f32` passes, and the new test `oblique_max_and_sonic_at_other_large_mach_f32` passes at two other inputs of the same kind: gamma 1 + 2^-16 with Mach 2^39 + 2^17, and gamma 1 + 2^-18 with Mach 2^36 + 2^12 (all four functions within 64 eps of the f64 result).
 
 New findings:
-- F4 (grade C, open): f32 `critical_pressure_ratio` in src/nozzle.rs at k near 1. Input k = 1 + 2^-12 (4096 eps^-1 amplification of the rounded `2/(k+1)`); expected 0.6064751357262823 (mpmath, and the f64 crate value 0.6064751357262824), found 0.6064381003379822 (relative error 6.1e-5 = 3.05 bounds of 2e-5; about 1000 f32 eps). The problem is well conditioned (the value tends to exp(-1/2) as k tends to 1), so the error is the algorithm's. Test: `critical_pressure_ratio_near_one_f32` (`#[ignore = "finding F4 ..."]`, checks k = 1 + 2^-10, 2^-12, 2^-13, 2^-14 against 16 eps of the f64 crate value). f64 passes at the same k. The fresh row at f32 is skipped in `fresh_points_new_f32` for k below 1.001 so that the other rows run.
+- F4 (closed): f32 `critical_pressure_ratio` in src/nozzle.rs at k near 1. Input k = 1 + 2^-12 (4096 eps^-1 amplification of the rounded `2/(k+1)`); expected 0.6064751357262823 (mpmath, and the f64 crate value 0.6064751357262824), found 0.6064381003379822 (relative error 6.1e-5 = 3.05 bounds of 2e-5; about 1000 f32 eps). The problem is well conditioned (the value tends to exp(-1/2) as k tends to 1), so the error is the algorithm's. Test: `critical_pressure_ratio_near_one_f32` (`#[ignore = "finding F4 ..."]`, checks k = 1 + 2^-10, 2^-12, 2^-13, 2^-14 against 16 eps of the f64 crate value). f64 passes at the same k. The fresh row at f32 is skipped in `fresh_points_new_f32` for k below 1.001 so that the other rows run. Closed: the value is now `exp(k/(k-1) * ln_1p(-(k-1)/(k+1)))`; `cargo test --offline --test sverif` -> `45 passed; 0 failed; 0 ignored`.
 - F5 (grade B, open): the documents say what the code does not. PLAN.md ("Later, not in 0.1: conical shocks ...; real gas and variable gamma; shock polars and reflected shocks") and old statement D1.16 list as excluded what src/ now has (`conical`, `vibrational`, `shock_polar`, `reflection`, `pipe_flow`, `pipeline`, `nozzle`, `compression`). Input: PLAN.md lines 50 to 53; expected: the exclusion list matches the 127 public names; found: it names six items that are implemented. This row may not change PLAN.md.
 
 Notes read in this check (no finding): the function `isentropic_t_rise_compression` returns the outlet temperature T2 = T1 + T1 [(p2/p1)^((k-1)/k) - 1] / eta as the spec formula says, not the rise T2 - T1 that its name suggests; the first oracle of this row took the name and failed, and the spec formula is the definition used in D2.15. f32 `isothermal_work_compression` and `isentropic_work_compression` at pressure ratio 1 + 3e-6 have a relative error of 5 percent; the condition number of the value in the exact inputs is 1/ln(p2/p1) = 1e6 there, the error is inside `tol x scale`, so it is no finding.
@@ -99,7 +99,7 @@ Not checked in this row (SKIPPED, reason "not checked in this row"): the pipelin
 | D1.23, D1.24, D1.25, D1.28, D1.29 | SKIPPED | not checked in this row |
 | D1.26, D1.27 | SKIPPED | not checked in this row except `shock_polar_velocity`, `shock_polar_pressure`, `vibrational_gamma` (called at both types); `Measured::new`/`exact`/`value`/`std_dev` pass `new_uncertain_forms_*` |
 | D2.15, D2.16 | yes | `fresh_points_new_f64` (1e-10) and `fresh_points_new_f32` (2e-5): 6 rows per compression function, mpmath 50 digits |
-| D2.17 | no | F4: f32 `critical_pressure_ratio` at k = 1 + 2^-12; the other 5 functions pass both types |
+| D2.17 | yes (repaired, F4) | F4: f32 `critical_pressure_ratio` at k = 1 + 2^-12; the other 5 functions pass both types |
 | D2.18 | SKIPPED | not checked in this row: `isothermal_inlet_pressure`; `isothermal_mass_flux`, `isothermal_outlet_pressure` (20 rows, near and past the choke) and `isothermal_choke_pressure_ratio` pass |
 | D2.19 | SKIPPED | not checked in this row: `adiabatic_mass_flux`; `volumetric_flow_at_reference` passes |
 | D2.20, D2.22 (conical, reflection) | SKIPPED | not checked in this row |
@@ -121,3 +121,55 @@ Not checked in this row (SKIPPED, reason "not checked in this row"): the pipelin
 
 Grade: the lowest grade of the open findings is C (F4); F5 is B.
 SVERIF: C 2026-12-26 a2cb41af1dcb164d119d92b3b0c11259998bf501
+
+## Repair evidence, 2027-01-01
+
+The recheck tables above are historical. The current, statement-specific dispositions and
+remaining gaps are in followups.md; no grade is assigned by this repair.
+
+The fresh generator now also evaluates the omitted pipeline, conical, reflection, adiabatic,
+inlet-pressure, nozzle-pressure, thrust and vibrating-gas states. Independent nozzle, reflection,
+shock-polar and vibrating-gas standard deviations are evaluated at rounded caller inputs.
+The unchanged bounds are 1e-10 (f64) and 2e-5 (f32), applied to the retained scale columns.
+The table contains 1093 rows, including 327 newer-family rows (74 added in this repair).
+All 786 original route-S comparisons still agree (largest difference 1.04e-62).
+Conical values use the existing independent 22-digit Taylor ODE oracle; other added states use
+50-digit mpmath. No crate function is called by the generator. No original fixture is changed.
+
+The F4 regression runs without ignore and passes. The Python verification command initially
+failed at import because its package and stub paths predated the package rename; both now use
+pyrmathfluidcompressible. The checker also retains the first, plain stub overload rather than
+overwriting it with the uncertainty overload. Its numerical/error/thread replays show zero
+differences; its full inventory check remains red because the Python root API still exports
+only the original 50 functions. This remaining D5.21 gap is not bypassed. This fixes the verification command, not a numerical library result.
+
+The added ledger test reads docs/sverif at runtime from CARGO_MANIFEST_DIR. When that folder
+is absent from the distributed crate, it prints one skip line and returns. It embeds no
+repository-only document. Its focused test also passes in the packaged crate with docs absent
+(the isolated package manifest needs its own empty workspace table when unpacked under target/).
+The added fresh-family inventory test fails against the retained
+fresh table; the ledger test fails against the retained followup document.
+
+Focused evidence: tests/compression.rs (5), tests/nozzle.rs (8), tests/pipeline.rs (7),
+tests/pipe_flow.rs (11), tests/expansion_x28.rs (6), tests/uncertain_conical.rs (6),
+tests/uncertain_flow.rs (8) and tests/uncertain_part4.rs (9) pass. C fixture replay and thread
+checks pass (4 tests). Full-gate validation is reserved for the factory in this session.
+No historical SKIPPED entry is silently promoted to a current yes: remaining local coverage
+matrices, protected scope text and unavailable external checks are explicit in followups.md.
+
+Retained review regressions: `tests/perl_page.rs::every_perl_example_prints_what_the_page_shows`
+and `tests/plain_api_unchanged.rs::plain_signatures_and_result_bits_are_unchanged`
+pass with the regenerated Perl output and compatibility pins. The numerical F4 repair changes
+three pinned results (one f32, two f64); it also changes the six-decimal f32 Perl example at
+k = 1.1. These are expected-output updates, with the existing strict comparisons retained.
+The independent `critical_pressure_ratio_near_one_f32` and fresh-point replays also pass.
+
+
+Continuation evidence (2027-01-01): the retained numerical review excerpts are passing
+fixture diagnostics. Their `Report.worst` field uses `eps * scale` units, with the row's `k`
+as the limit. Focused isentropic, normal-shock, Fanno and Rayleigh-inverse tests pass (36 tests).
+The Perl page and plain API snapshot regressions pass (8 tests). No numerical code changed.
+The fresh oracle now writes 1097 rows; four added area/wave uncertainty rows cover both
+branches at both precisions. The coverage assertion failed before regeneration and now passes.
+Six additional tests in tests/sverif_endpoints.rs cover regime endpoints, pipeline inverses
+and exact uncertainty values at f32 and f64. Remaining gaps stay explicit in followups.md.

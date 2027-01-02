@@ -1,0 +1,3 @@
+- `nozzle::critical_pressure_ratio`: the f32 result near k = 1 is now within 16 eps of the f64 value (before, k = 1 + 2^-12 was off by 6.1e-5, about 1000 eps). The value is computed as exp(k/(k-1) * ln_1p(-(k-1)/(k+1))). The f64 results change by at most a few eps.
+- `nozzle::critical_pressure_ratio`: the f32 result at k = 1.2 moves by 1 ulp (1058046300 to 1058046301 in bits); the pin in tests/data/plain_api.txt is updated.
+- `nozzle::critical_pressure_ratio` f64 at k = 1.3 and 1.2 moves by 3 and 2 ulp; pins updated.
